@@ -1,0 +1,3605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="戳奶蛙：点击奶蛙，攒下笑声，把奶家人一个一个接回家。">
+  <title>戳奶蛙</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%23FFD93D%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2746%27%20text-anchor%3D%27middle%27%20font-size%3D%2738%27%3E%F0%9F%90%B8%3C/text%3E%3C/svg%3E">
+  <style>
+    /* =========================================================
+       1. 基础与主题
+       ========================================================= */
+    :root {
+      --ink: #2b251b;
+      --muted: #81796b;
+      --faint: #a39b8c;
+      --line: #e8e2d7;
+      --line-strong: #d8d0c1;
+      --accent: #FFD93D;
+      --accent-hover: #FFE25A;
+      --green: #2f6e4f;
+      --gold-pop: #D08A00;
+      --white: #FFFFFF;
+      --font-main: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-number: Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+      --sidebar-w: clamp(330px, 26vw, 392px);
+      --main-center-x: calc((100vw + var(--sidebar-w) + 16px) / 2);
+      --frog-w: clamp(270px, 27vw, 380px);
+      --frog-h: clamp(330px, 48vh, 500px);
+      --soy-w: clamp(132px, 14vw, 210px);
+      --soy-h: clamp(170px, 25vh, 270px);
+      --lineup-w: clamp(76px, 7.7vw, 130px);
+      --lineup-h: clamp(108px, 17vh, 176px);
+      --lineup-overlap: clamp(16px, 2vw, 36px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    body {
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    ::selection {
+      color: var(--ink);
+      background: var(--accent);
+    }
+
+    /* =========================================================
+       2. 单屏容器与左上角数值
+       ========================================================= */
+    .app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    .left-dock {
+      position: absolute;
+      z-index: 45;
+      top: 16px;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      width: var(--sidebar-w);
+      pointer-events: none;
+    }
+
+    .top-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .top-action-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .top-action-button:hover {
+      border-color: var(--line-strong);
+      background: #faf8f3;
+    }
+
+    .top-action-button[aria-pressed="true"] {
+      border-color: #e6bd27;
+      background: var(--accent);
+    }
+
+    .top-action-button[aria-pressed="true"]:hover {
+      border-color: #e6bd27;
+      background: var(--accent-hover);
+    }
+
+    .top-action-button:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 2px;
+    }
+
+    .top-action-button svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .corner-stats {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 2px;
+      pointer-events: auto;
+    }
+
+    .corner-stat {
+      display: grid;
+      grid-template-columns: 78px auto;
+      align-items: baseline;
+      column-gap: 6px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .corner-label {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .corner-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .corner-value strong {
+      color: var(--ink);
+      font-family: var(--font-number);
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .corner-stat--laughs .corner-value strong {
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .corner-unit {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    .offline-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 330px;
+      padding: 7px 9px 7px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      pointer-events: auto;
+    }
+
+    .offline-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .offline-dismiss {
+      flex: none;
+      padding: 4px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .offline-dismiss:hover {
+      background: var(--accent-hover);
+    }
+
+    .offline-dismiss:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       3. 标题与主立绘
+       ========================================================= */
+    .game-title {
+      position: absolute;
+      z-index: 10;
+      top: 14px;
+      left: var(--main-center-x);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 0;
+      transform: translateX(-50%) rotate(-1deg);
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: clamp(30px, 2.5vw, 40px);
+      font-weight: 900;
+      letter-spacing: 0;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: left 0.24s ease;
+    }
+
+    .game-title .title-char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-title .title-char--tap {
+      font-size: 0.72em;
+      font-weight: 900;
+      line-height: 1.15;
+      transform: translateY(2px) rotate(-7deg);
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 0.16em;
+      text-underline-offset: 0.12em;
+    }
+
+    .game-title .title-char--nai,
+    .game-title .title-char--wa {
+      width: 1.28em;
+      height: 1.28em;
+      border-radius: 0.38em 0.34em 0.4em 0.32em;
+      background: var(--accent);
+      color: var(--ink);
+      box-shadow: 0 3px 0 #e6bd27, 0 6px 12px rgba(77, 55, 0, 0.12);
+    }
+
+    .game-title .title-char--nai {
+      transform: rotate(-4deg) translateY(-1px);
+    }
+
+    .game-title .title-char--wa {
+      transform: rotate(4deg) translateY(2px);
+    }
+
+    /* 购买奶蛋后的“安迪！！！”字幕：只占主舞台，不遮挡底部队列。 */
+    .andi-subtitle {
+      position: absolute;
+      z-index: 22;
+      top: clamp(80px, 11.5vh, 112px);
+      left: var(--main-center-x);
+      transform: translateX(-50%);
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      white-space: nowrap;
+      transition: left 0.24s ease;
+    }
+
+    .andi-subtitle.is-show {
+      opacity: 1;
+    }
+
+    .andi-subtitle-text {
+      display: inline-block;
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: clamp(42px, 4.9vw, 74px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.06em;
+      text-shadow:
+        0.07em 0.07em 0 var(--accent),
+        -0.07em -0.07em 0 var(--accent),
+        0.07em -0.07em 0 var(--accent),
+        -0.07em 0.07em 0 var(--accent),
+        0 0.16em 0 #e6bd27,
+        0 0.3em 0.5em rgba(43, 37, 27, 0.18);
+      transform-origin: 50% 50%;
+    }
+
+    .andi-subtitle.is-show .andi-subtitle-text {
+      animation: andiSubtitle 2.3s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    }
+
+    .main-area {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: var(--main-center-x);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      transition: left 0.24s ease;
+    }
+
+    .frog-button {
+      position: relative;
+      display: block;
+      width: var(--frog-w);
+      height: var(--frog-h);
+      margin: 0;
+      padding: 0;
+      transform: scale(1);
+      transform-origin: center;
+      border: 0;
+      border-radius: 0;
+      outline: none;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
+      transition: transform 90ms cubic-bezier(0.2, 0.8, 0.25, 1);
+    }
+
+    .frog-button.is-pressed {
+      transform: scale(0.9);
+    }
+
+    .frog-button:focus-visible {
+      border-radius: 10px;
+      outline: 2px solid #6d5519;
+      outline-offset: 6px;
+    }
+
+    .main-portrait {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 豆奶解锁后只保留这一张立绘，紧贴奶蛙右下角；数量再多也不重复添加。 */
+    .soy-side {
+      position: absolute;
+      z-index: 3;
+      bottom: -2px;
+      left: calc(100% - clamp(50px, 5.5vw, 85px));
+      width: var(--soy-w);
+      height: var(--soy-h);
+      pointer-events: none;
+    }
+
+    .soy-side .portrait {
+      width: 100%;
+      height: 100%;
+    }
+
+    .soy-side .member-pop {
+      bottom: calc(100% - 2px);
+    }
+
+    /* =========================================================
+       4. 底部奶家人立绘
+       ========================================================= */
+    .family-lineup {
+      position: absolute;
+      z-index: 8;
+      bottom: 14px;
+      left: var(--main-center-x);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+      transition: left 0.24s ease;
+    }
+
+    .lineup-member {
+      position: relative;
+      flex: 0 0 auto;
+      width: var(--lineup-w);
+      height: var(--lineup-h);
+    }
+
+    .lineup-member + .lineup-member {
+      margin-left: calc(-1 * var(--lineup-overlap));
+    }
+
+    /* 奶蛋立绘放大 25%：额外宽度用负外边距抵消，整体队列仍居中且不溢出。 */
+    .lineup-member[data-member-id="egg"] {
+      z-index: 2;
+      width: calc(var(--lineup-w) * 1.25);
+      height: calc(var(--lineup-h) * 1.25);
+    }
+
+    .lineup-member + .lineup-member[data-member-id="egg"] {
+      margin-left: calc(-1 * var(--lineup-overlap) - var(--lineup-w) * 0.25);
+    }
+
+    .lineup-sway {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 100%;
+    }
+
+    .lineup-member.is-sway .lineup-sway {
+      animation: memberSway var(--sway-dur, 2.8s) ease-in-out infinite alternate;
+      animation-delay: var(--sway-delay, 0s);
+    }
+
+    .lineup-member .portrait {
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 100%;
+    }
+
+    .member-pop {
+      position: absolute;
+      z-index: 4;
+      bottom: calc(100% - 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--gold-pop);
+      font-family: var(--font-number);
+      font-size: clamp(14px, 1.15vw, 18px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* 相邻角色的收益飘字错开两个高度，避免叠加后数字互相遮挡。 */
+    .lineup-member:nth-child(even) .member-pop {
+      bottom: calc(100% + 10px);
+    }
+
+    .member-pop.is-show {
+      animation: memberGain 0.86s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+    }
+
+    /* =========================================================
+       5. 立绘与加载失败占位（不加任何背景）
+       ========================================================= */
+    .portrait {
+      position: relative;
+      display: block;
+      flex: none;
+      overflow: visible;
+      background: transparent;
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .portrait img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      background: transparent;
+      transform-origin: center;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .portrait img.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .portrait-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .portrait-fallback .fallback-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .portrait-fallback .fallback-name {
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .main-portrait .fallback-emoji {
+      font-size: clamp(60px, 6.5vw, 100px);
+    }
+
+    .main-portrait .fallback-name {
+      margin-top: 4px;
+      font-size: clamp(16px, 1.6vw, 23px);
+      font-weight: 700;
+    }
+
+    .lineup-member .fallback-emoji {
+      font-size: clamp(38px, 4vw, 64px);
+    }
+
+    .lineup-member .fallback-name {
+      font-size: 11px;
+    }
+
+    .side-thumb {
+      width: 54px;
+      height: 54px;
+    }
+
+    .side-thumb .fallback-emoji {
+      font-size: 26px;
+    }
+
+    .side-thumb .fallback-name {
+      font-size: 9px;
+    }
+
+    /* =========================================================
+       6. 左侧升级栏、收起按钮与标签页
+       ========================================================= */
+    .sidebar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+      pointer-events: auto;
+      transform: translateX(0);
+      transition: transform 0.24s ease, visibility 0s linear 0s;
+    }
+
+    .app.sidebar-collapsed .sidebar {
+      visibility: hidden;
+      transform: translateX(calc(-100% - 24px));
+      transition: transform 0.24s ease, visibility 0s linear 0.24s;
+    }
+
+    .sidebar-toggle {
+      position: absolute;
+      z-index: 55;
+      top: 50%;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 26px;
+      height: 82px;
+      padding: 0;
+      transform: translateY(-50%);
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 9px 9px 0;
+      background: var(--white);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .sidebar-toggle:hover {
+      color: var(--ink);
+      background: #faf8f3;
+    }
+
+    .sidebar-toggle:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 2px;
+    }
+
+    .sidebar-toggle-arrow {
+      font-family: var(--font-number);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .sidebar-toggle-text {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      writing-mode: vertical-rl;
+    }
+
+    .sidebar-tabs {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px 8px 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .tab-button {
+      padding: 10px 6px 9px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-main);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-button:hover {
+      color: var(--ink);
+    }
+
+    .tab-button.is-active {
+      border-bottom-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .tab-button:focus-visible {
+      border-radius: 4px;
+      outline: 2px solid #6f5714;
+      outline-offset: -3px;
+    }
+
+    .buy-mode-bar {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .buy-mode-label {
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .buy-mode-options {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfaf7;
+    }
+
+    .buy-mode-button {
+      min-width: 38px;
+      padding: 3px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .buy-mode-button:hover {
+      color: var(--ink);
+    }
+
+    .buy-mode-button.is-active {
+      color: #2c2412;
+      background: var(--accent);
+    }
+
+    .buy-mode-button:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 1px;
+    }
+
+    .sidebar-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-color: #cfc7b7 transparent;
+      scrollbar-width: thin;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sidebar-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-body::-webkit-scrollbar-thumb {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #cfc7b7;
+      background-clip: padding-box;
+    }
+
+    .tab-panel {
+      min-height: 100%;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       7. 侧栏升级卡片
+       ========================================================= */
+    .side-card {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .side-card.is-locked {
+      border-style: dashed;
+      background: #fbfaf7;
+    }
+
+    .side-card.is-affordable {
+      border-color: #d8c16c;
+    }
+
+    .side-card.is-bought {
+      border-color: #cbdfd2;
+      background: #fcfefc;
+    }
+
+    .side-card.is-locked .side-thumb {
+      opacity: 0.52;
+    }
+
+    .side-card.is-locked .side-desc,
+    .side-card.is-locked .side-count,
+    .side-card.is-locked .side-price {
+      color: #9b9488;
+    }
+
+    .side-main {
+      min-width: 0;
+    }
+
+    .side-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 7px;
+      line-height: 1.3;
+    }
+
+    .side-name {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .side-type {
+      flex: none;
+      padding: 0 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.55;
+      white-space: nowrap;
+    }
+
+    .side-count {
+      flex: none;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+
+    .side-count strong {
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .side-desc {
+      margin: 4px 0 0;
+      color: #6f6658;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .side-outputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .output-pair {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .output-label {
+      color: var(--muted);
+    }
+
+    .output-pair strong {
+      color: var(--ink);
+      font-family: var(--font-number);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .side-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .side-price {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-columns: auto auto;
+      align-items: baseline;
+      column-gap: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .side-price .price-label {
+      grid-column: 1 / -1;
+      font-size: 9px;
+      line-height: 1.35;
+    }
+
+    .side-price strong {
+      color: var(--ink);
+      font-family: var(--font-number);
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .side-price .price-unit {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .buy-button {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 7px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #2c2412;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .buy-button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .buy-button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .buy-button:focus-visible {
+      outline: 2px solid #665014;
+      outline-offset: 2px;
+    }
+
+    .buy-button:disabled {
+      background: #efece5;
+      color: #8d8578;
+      cursor: not-allowed;
+    }
+
+    .side-card.is-bought .buy-button:disabled {
+      background: #e4f1e8;
+      color: #346b4e;
+    }
+
+    .game-paused .frog-button,
+    .game-paused .buy-button {
+      pointer-events: none;
+    }
+
+    .game-paused .frog-button {
+      cursor: default;
+    }
+
+    .game-paused .buy-button {
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       8. 浮动数字与离线提示
+       ========================================================= */
+    .float-layer {
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .float-gain {
+      position: fixed;
+      z-index: 2;
+      color: var(--gold-pop);
+      font-family: var(--font-number);
+      font-size: clamp(20px, 1.8vw, 28px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: mainGain 0.92s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+    }
+
+    .noscript-note {
+      position: fixed;
+      z-index: 100;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      margin: 0;
+      padding: 14px;
+      background: var(--accent);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 设置与公告弹窗 */
+    .modal-layer {
+      position: fixed;
+      z-index: 120;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(28, 22, 12, 0.28);
+    }
+
+    .modal {
+      width: min(420px, 100%);
+      max-height: calc(100vh - 48px);
+      padding: 17px 18px 16px;
+      overflow: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-main);
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-number);
+      font-size: 21px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: #f6f3ed;
+      color: var(--ink);
+    }
+
+    .modal-close:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 2px;
+    }
+
+    .modal-body {
+      margin-top: 12px;
+      color: #51483a;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .modal-body p {
+      margin: 0;
+    }
+
+    .modal-body p + p {
+      margin-top: 8px;
+    }
+
+    .notice-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fcfbf8;
+    }
+
+    .notice-item + .notice-item {
+      margin-top: 8px;
+    }
+
+    .notice-item h3 {
+      margin: 0 0 3px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .notice-item p {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .notice-list {
+      margin: 5px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .notice-list li + li {
+      margin-top: 2px;
+    }
+
+    .notice-list li::marker {
+      color: #b39a4d;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-button {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .modal-button:hover {
+      border-color: var(--line-strong);
+      background: #faf8f3;
+    }
+
+    .modal-button:focus-visible {
+      outline: 2px solid #6f5714;
+      outline-offset: 2px;
+    }
+
+    .modal-button--primary {
+      border-color: transparent;
+      background: var(--accent);
+      color: #2c2412;
+      font-weight: 700;
+    }
+
+    .modal-button--primary:hover {
+      border-color: transparent;
+      background: var(--accent-hover);
+    }
+
+    .modal-button--danger {
+      border-color: #e7b7ae;
+      background: #fff7f5;
+      color: #9e3828;
+    }
+
+    .modal-button--danger:hover {
+      border-color: #dba197;
+      background: #fff0ed;
+    }
+
+    .settings-reset-block {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .settings-confirm {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid #ecd0ca;
+      border-radius: 8px;
+      background: #fffaf8;
+    }
+
+    .settings-confirm strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       9. 动画
+       ========================================================= */
+    @keyframes memberGain {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.86);
+      }
+      16% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.05);
+      }
+      68% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -34px) scale(1);
+      }
+    }
+
+    @keyframes mainGain {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.75) rotate(-3deg);
+      }
+      15% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05) rotate(var(--tilt, 0deg));
+      }
+      68% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift, 0px)), -150px) scale(1) rotate(var(--tilt, 0deg));
+      }
+    }
+
+    @keyframes memberSway {
+      from {
+        transform: rotate(-4deg);
+      }
+      to {
+        transform: rotate(4deg);
+      }
+    }
+
+    @keyframes andiSubtitle {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.55) rotate(-5deg);
+      }
+      12% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.12) rotate(2deg);
+      }
+      24% {
+        transform: translateY(0) scale(0.98) rotate(-1deg);
+      }
+      36% {
+        transform: translateY(-1px) scale(1.03) rotate(1deg);
+      }
+      48% {
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+      82% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-14px) scale(1.06) rotate(0deg);
+      }
+    }
+
+    /* 侧栏收起后，标题、主立绘和底部立绘回到整个屏幕的中央。 */
+    .app.sidebar-collapsed {
+      --main-center-x: 50vw;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="left-dock" id="leftDock">
+      <div class="top-actions" aria-label="页面功能">
+        <button class="top-action-button" id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsModal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"></path></svg>
+          <span>设置</span>
+        </button>
+        <button class="top-action-button" id="announcementButton" type="button" aria-haspopup="dialog" aria-controls="announcementModal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M14 8a5 5 0 0 1 0 8"></path><path d="M17 5a9 9 0 0 1 0 14"></path></svg>
+          <span>公告</span>
+        </button>
+        <button class="top-action-button" id="pauseButton" type="button" aria-pressed="false" aria-label="暂停游戏">
+          <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg>
+          <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5l11 7-11 7z"></path></svg>
+          <span id="pauseButtonText">暂停</span>
+        </button>
+      </div>
+
+      <aside class="corner-stats" aria-label="当前数值">
+        <div class="corner-stat corner-stat--laughs">
+          <span class="corner-label">当前笑声</span>
+          <span class="corner-value"><strong id="laughCount">0</strong><span class="corner-unit">笑声</span></span>
+        </div>
+        <div class="corner-stat">
+          <span class="corner-label">每秒自动产出</span>
+          <span class="corner-value"><strong id="autoRate">0</strong><span class="corner-unit">笑声/秒</span></span>
+        </div>
+        <div class="corner-stat">
+          <span class="corner-label">单次点击收益</span>
+          <span class="corner-value"><strong id="clickYield">1</strong><span class="corner-unit">笑声/次</span></span>
+        </div>
+      </aside>
+
+      <div class="offline-notice" id="offlineNotice" role="status" aria-live="polite" hidden>
+        <span class="offline-text" id="offlineText">奶家人帮你攒了 0 笑声</span>
+        <button class="offline-dismiss" id="offlineDismiss" type="button">收下</button>
+      </div>
+
+      <aside class="sidebar" id="sidebar" aria-label="升级侧边栏">
+        <div class="sidebar-tabs" id="sidebarTabs" role="tablist" aria-label="升级分类">
+          <button class="tab-button is-active" id="tab-family" type="button" role="tab" aria-selected="true" aria-controls="panel-family" tabindex="0" data-tab="family">奶家人</button>
+          <button class="tab-button" id="tab-village" type="button" role="tab" aria-selected="false" aria-controls="panel-village" tabindex="-1" data-tab="village">奶家村</button>
+        </div>
+
+        <div class="buy-mode-bar" id="buyModeBar" role="group" aria-label="奶家人购买数量">
+          <span class="buy-mode-label">购买数量</span>
+          <div class="buy-mode-options">
+            <button class="buy-mode-button is-active" type="button" data-buy-mode="x1" aria-pressed="true">x1</button>
+            <button class="buy-mode-button" type="button" data-buy-mode="x10" aria-pressed="false">x10</button>
+            <button class="buy-mode-button" type="button" data-buy-mode="max" aria-pressed="false">最大</button>
+          </div>
+        </div>
+
+        <div class="sidebar-body" id="sidebarBody">
+          <section class="tab-panel" id="panel-family" role="tabpanel" aria-labelledby="tab-family" data-panel="family">
+            <div class="card-list" id="upgradeList" role="list"></div>
+          </section>
+
+          <section class="tab-panel" id="panel-village" role="tabpanel" aria-labelledby="tab-village" data-panel="village" hidden>
+            <div class="card-list" id="skillList" role="list"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="收起升级侧边栏">
+      <span class="sidebar-toggle-arrow" id="sidebarToggleArrow" aria-hidden="true">‹</span>
+      <span class="sidebar-toggle-text" id="sidebarToggleText" aria-hidden="true">收起</span>
+    </button>
+
+    <h1 class="game-title" id="gameTitle" aria-label="戳奶蛙"><span class="title-char title-char--tap" aria-hidden="true">戳</span><span class="title-char title-char--nai" aria-hidden="true">奶</span><span class="title-char title-char--wa" aria-hidden="true">蛙</span></h1>
+
+    <div class="andi-subtitle" id="andiSubtitle" role="status" aria-live="assertive" aria-atomic="true" hidden><span class="andi-subtitle-text">安迪！！！</span></div>
+
+    <main class="main-area" id="mainArea" aria-label="主游戏区">
+      <button class="frog-button" id="frogButton" type="button" aria-label="点击奶蛙获得笑声">
+        <span class="portrait main-portrait" data-portrait>
+          <img id="mainPortraitImage" src="https://nicolat777.github.io/nai-family/assets/portraits/founder.jpg" alt="奶蛙" draggable="false" fetchpriority="high">
+          <span class="portrait-fallback main-fallback" hidden aria-hidden="true">
+            <span class="fallback-emoji">🐸</span>
+            <span class="fallback-name">奶蛙</span>
+          </span>
+        </span>
+      </button>
+
+      <aside class="soy-side" id="soySide" aria-label="豆奶" hidden>
+        <span class="portrait" data-portrait>
+          <img src="https://nicolat777.github.io/nai-family/assets/portraits/soy.webp" alt="豆奶" draggable="false">
+          <span class="portrait-fallback" hidden aria-hidden="true">
+            <span class="fallback-emoji">🥛</span>
+            <span class="fallback-name">豆奶</span>
+          </span>
+        </span>
+        <span class="member-pop" data-pop aria-hidden="true"></span>
+      </aside>
+    </main>
+
+    <div class="family-lineup" id="familyLineup" role="list" aria-label="奶家人角色"></div>
+
+    <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+    <audio id="laughSound" preload="auto" aria-hidden="true"></audio>
+    <audio id="andiSound" preload="auto" aria-hidden="true"></audio>
+  </div>
+
+  <div class="modal-layer" id="modalLayer" hidden>
+    <section class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">设置</h2>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭设置">×</button>
+      </div>
+      <div class="modal-body">
+        <p>在这里可以清空当前进度，重新开始游戏。</p>
+        <div class="settings-reset-block" id="settingsResetPrompt">
+          <button class="modal-button modal-button--danger" id="settingsResetBtn" type="button">清空存档并重新开始</button>
+        </div>
+        <div class="settings-confirm" id="settingsResetConfirm" hidden>
+          <p><strong>确定清空存档并重新开始吗？</strong></p>
+          <p>当前笑声、已购奶家人和已购技能都会被清除，且无法恢复。</p>
+          <div class="modal-actions">
+            <button class="modal-button" id="settingsCancelResetBtn" type="button">取消</button>
+            <button class="modal-button modal-button--danger" id="settingsConfirmResetBtn" type="button">确认清空</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions" id="settingsInitialActions">
+        <button class="modal-button" type="button" data-modal-close>关闭</button>
+      </div>
+    </section>
+
+    <section class="modal" id="announcementModal" role="dialog" aria-modal="true" aria-labelledby="announcementTitle" hidden>
+      <div class="modal-header">
+        <h2 class="modal-title" id="announcementTitle">公告</h2>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭公告">×</button>
+      </div>
+      <div class="modal-body">
+        <article class="notice-item">
+          <h3>v0.1.7更新</h3>
+          <ul class="notice-list">
+            <li>奶蛙手动点击音效更换为 sound-NAIWA-AUDIO-OULA-07.mp3。</li>
+            <li>购买奶蛋时播放的「安迪！！！」音效更换为 sound-NAIWA-AUDIO-OULA-08.mp3。</li>
+            <li>「奶家架势」技能价格调整为 200 笑声。</li>
+          </ul>
+        </article>
+        <article class="notice-item">
+          <h3>v0.1.6更新</h3>
+          <ul class="notice-list">
+            <li>游戏内大数单位统一改为中文「万」「亿」「兆」，覆盖顶栏数值、角色价格、产量、购买按钮和离线收益提示。</li>
+            <li>「我命由我不由天」更名为「奶命由奶不由天」，技能图标继续使用与暴击相同的 0348 图标。</li>
+            <li>「喝奶」图标使用 dot-naiwa-0203.jpg；「奶家架势」技能图标与购买后对应的镜像新立绘保持一致。</li>
+            <li>奶蛋效果重做：不再提供单次点击 ×2，改为每秒自动产出「其他奶家人（不含奶蛙和豆奶）当前每秒产出之和」的笑声，并把底部队列里的奶蛋立绘放大 25%。</li>
+          </ul>
+        </article>
+        <article class="notice-item">
+          <h3>v0.1.5更新</h3>
+          <ul class="notice-list">
+            <li>为手动点击奶蛙添加「奶蛙大笑 - 桌宠短版」音效；连续点击会从头播放，豆奶的自动点击不播放音效。</li>
+            <li>购买奶蛋后，弹出「安迪！！！」字幕，并播放「安迪 - 奶蛙桌宠」音效。</li>
+            <li>暂停时会暂停正在播放的音效与字幕动画，继续后接着播放；重置游戏会停止音效并收起字幕。</li>
+          </ul>
+        </article>
+        <article class="notice-item">
+          <h3>v0.1.4更新</h3>
+          <ul class="notice-list">
+            <li>左上角新增「暂停」按钮：暂停时自动收益、点击、购买和游戏动画全部暂停，再点「继续」后从原来的进度接着运行。</li>
+            <li>每个奶家人卡片新增「单个产量」和「每秒产量」；奶家人页顶部新增 x1 / x10 / 最大 购买数量档位。</li>
+            <li>增大底部奶家人的左右摇摆幅度；豆奶移动到奶蛙右下角并紧贴奶蛙。</li>
+            <li>暴击特效的 1 秒展示期间，连续点击不会提前切回普通点击特效。</li>
+            <li>奶家村新增技能「以下犯上」：25.00万，单次点击额外获得当前每秒收益 5% 的笑声，并把奶蛙立绘替换为技能图标。</li>
+            <li>「我命由我不由天」价格调整为 100.00万，解锁门槛调整为每秒收益 5.00万。</li>
+            <li>优化顶部「戳奶蛙」标题样式；修复购买时自动收益累计被重置、收益动画延迟的问题。</li>
+          </ul>
+        </article>
+        <article class="notice-item">
+          <h3>v0.1.3更新</h3>
+          <ul class="notice-list">
+            <li>奶家人新增奶豆、奶屎、奶猫、奶鼠、奶茶、奶鱼等角色，并调整角色顺序、价格和每秒产量。</li>
+            <li>奶家村新增「奶家架势」「奶粉」「喝奶」「我命由我不由天」技能；未满足条件不显示，按价格从低到高排序。</li>
+            <li>底部队列放大、重叠，并加入持续摇摆与依次触发 Q 弹动画；豆奶改为一张立绘，点击和收益飘字改为深金色。</li>
+            <li>左上角新增设置与公告弹窗，可清空存档重新开始；保留旧存档迁移、离线和自动存档。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="noscript-note">需要开启 JavaScript 才能点击奶蛙、购买升级和保存进度。</p>
+  </noscript>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. 配置与常量
+         ========================================================= */
+      const SAVE_KEY = 'naijia_laugh_clicker_save';
+      const SAVE_INTERVAL_MS = 5000;
+      const OFFLINE_CAP_SECONDS = 2 * 60 * 60;
+      const INITIAL_CLICK_BASE = 1;
+
+      const FOUNDER_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/founder.jpg';
+      const LITTLE_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/little.webp';
+      const DOG_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/dog.webp';
+      const SOY_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/soy.webp';
+      const SIGMA_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/sigma.webp';
+      const HEN_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/hen.webp';
+      const EGG_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/egg.webp';
+      const BEAN_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/bean.webp';
+      const CAT_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/cat.webp';
+      const MOUSE_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/mouse.webp';
+      const POO_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/poo.webp';
+      const FISH_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/fish.webp';
+      const TEA_IMG = 'https://nicolat777.github.io/nai-family/assets/atlas/tea.webp';
+      const PINK_IMG = 'https://nicolat777.github.io/nai-family/assets/portraits/pink.webp';
+      // 用户提供的 GitHub blob 页面不是图片直链，这里使用对应的 raw 直链。
+      const DOT_IMG = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/nai-wa/dot-naiwa-0056.jpg';
+      const FROG_STANCE_IMG = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/nai-wa/dot-naiwa-0204.png';
+      const DRINK_MILK_IMG = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/nai-wa/dot-naiwa-0203.jpg';
+      const DESTINY_IMG = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/nai-wa/dot-naiwa-0348.jpg';
+      const THROW_UP_IMG = 'https://nicolat777.github.io/nai-family/assets/plates/03.jpg';
+      const LAUGH_SOUND_URL = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/audio/sound-NAIWA-AUDIO-OULA-07.mp3';
+      const ANDI_SOUND_URL = 'https://raw.githubusercontent.com/denglxKeith/naiwa_asset_library_v1/main/assets/audio/sound-NAIWA-AUDIO-OULA-08.mp3';
+
+      /*
+       * 所有升级数据都放在这个数组里。
+       * type：
+       *   click      = 点击收益升级
+       *   auto       = 每秒固定产出
+       *   autoClick  = 每秒自动点击主立绘（豆奶）
+       *   final      = 一次性最终升级（点击倍率 + 自动产出）
+       * priceOffset：豆奶赠品不计入“购买次数”，所以价格指数从已购数量 - 1 开始。
+       */
+      const UPGRADES = [
+        {
+          id: 'frog',
+          name: '奶蛙',
+          img: FOUNDER_IMG,
+          type: 'click',
+          baseCost: 10,
+          growth: 1.15,
+          effect: 1,
+          max: Infinity,
+          unlock: null,
+          description: '每购买 1 次，单次点击基础收益 +1 笑声',
+          emoji: '🐸'
+        },
+        {
+          id: 'soy',
+          name: '豆奶',
+          img: SOY_IMG,
+          type: 'autoClick',
+          baseCost: 1314,
+          growth: 2,
+          effect: 1,
+          max: Infinity,
+          unlock: 'soyLove',
+          priceOffset: -1,
+          description: '每拥有 1 个，每秒自动点击 1 次奶蛙，收益等于当前单次点击收益',
+          emoji: '🥛'
+        },
+        {
+          id: 'bean',
+          name: '奶豆',
+          img: BEAN_IMG,
+          type: 'auto',
+          baseCost: 15,
+          growth: 1.15,
+          effect: 1,
+          max: Infinity,
+          unlock: 'frog',
+          description: '每购买 1 次，每秒自动产出 +1 笑声',
+          emoji: '🫘'
+        },
+        {
+          id: 'dog',
+          name: '奶狗',
+          img: DOG_IMG,
+          type: 'auto',
+          baseCost: 100,
+          growth: 1.15,
+          effect: 5,
+          max: Infinity,
+          unlock: 'bean',
+          description: '每购买 1 次，每秒自动产出 +5 笑声',
+          emoji: '🐶'
+        },
+        {
+          id: 'poo',
+          name: '奶屎',
+          img: POO_IMG,
+          type: 'auto',
+          baseCost: 250,
+          growth: 1.15,
+          effect: 20,
+          max: Infinity,
+          unlock: 'dog',
+          description: '每购买 1 次，每秒自动产出 +20 笑声',
+          emoji: '💩'
+        },
+        {
+          id: 'cat',
+          name: '奶猫',
+          img: CAT_IMG,
+          type: 'auto',
+          baseCost: 1000,
+          growth: 1.15,
+          effect: 50,
+          max: Infinity,
+          unlock: 'poo',
+          description: '每购买 1 次，每秒自动产出 +50 笑声',
+          emoji: '🐱'
+        },
+        {
+          id: 'mouse',
+          name: '奶鼠',
+          img: MOUSE_IMG,
+          type: 'auto',
+          baseCost: 5000,
+          growth: 1.15,
+          effect: 250,
+          max: Infinity,
+          unlock: 'cat',
+          description: '每购买 1 次，每秒自动产出 +250 笑声',
+          emoji: '🐭'
+        },
+        {
+          id: 'tea',
+          name: '奶茶',
+          img: TEA_IMG,
+          type: 'auto',
+          baseCost: 50000,
+          growth: 1.15,
+          effect: 2500,
+          max: Infinity,
+          unlock: 'mouse',
+          description: '每购买 1 次，每秒自动产出 +2500 笑声',
+          emoji: '🧋'
+        },
+        {
+          id: 'fish',
+          name: '奶鱼',
+          img: FISH_IMG,
+          type: 'auto',
+          baseCost: 100000,
+          growth: 1.15,
+          effect: 5000,
+          max: Infinity,
+          unlock: 'tea',
+          description: '每购买 1 次，每秒自动产出 +5000 笑声',
+          emoji: '🐟'
+        },
+        {
+          id: 'little',
+          name: '小奶蛙',
+          img: LITTLE_IMG,
+          type: 'auto',
+          baseCost: 1000000,
+          growth: 1.15,
+          effect: 50000,
+          max: Infinity,
+          unlock: 'fish',
+          description: '每购买 1 次，每秒自动产出 +5.00万 笑声',
+          emoji: '🐸'
+        },
+        {
+          id: 'sigma',
+          name: '西格玛奶蛙',
+          img: SIGMA_IMG,
+          type: 'auto',
+          baseCost: 10000000,
+          growth: 1.15,
+          effect: 500000,
+          max: Infinity,
+          unlock: 'little',
+          description: '每购买 1 次，每秒自动产出 +50.00万 笑声',
+          emoji: '💪'
+        },
+        {
+          id: 'hen',
+          name: '奶鸡',
+          img: HEN_IMG,
+          type: 'auto',
+          baseCost: 100000000,
+          growth: 1.15,
+          effect: 5000000,
+          max: Infinity,
+          unlock: 'sigma',
+          description: '每购买 1 次，每秒自动产出 +500.00万 笑声',
+          emoji: '🐔'
+        },
+        {
+          id: 'egg',
+          name: '奶蛋',
+          img: EGG_IMG,
+          type: 'final',
+          baseCost: 1000000000,
+          growth: 1,
+          effect: 1,
+          max: 1,
+          unlock: 'hen',
+          description: '每秒自动产出等同其他奶家人（不含奶蛙和豆奶）产出之和的笑声',
+          emoji: '🥚'
+        }
+      ];
+
+      const UPGRADE_BY_ID = {};
+      UPGRADES.forEach((upgrade) => {
+        UPGRADE_BY_ID[upgrade.id] = upgrade;
+      });
+
+      // 奶家村技能。是否显示由各自条件决定，列表始终按价格从低到高排列。
+      const SKILLS = [
+        {
+          id: 'soyLove',
+          name: '豆奶之恋',
+          img: SOY_IMG,
+          type: 'skill',
+          baseCost: 10000,
+          growth: 1,
+          effect: 'unlockSoy',
+          max: 1,
+          unlock: null,
+          description: '在奶家人中解锁豆奶，并赠送 1 个豆奶',
+          emoji: '🥛'
+        },
+        {
+          id: 'frogStance',
+          name: '奶家架势',
+          img: FROG_STANCE_IMG,
+          type: 'skill',
+          baseCost: 200,
+          growth: 1,
+          effect: 'clickMultiplier2',
+          max: 1,
+          unlock: null,
+          mirror: true,
+          description: '奶蛙单次点击收益 ×2，并将奶蛙立绘替换为镜像后的新架势',
+          emoji: '🥋'
+        },
+        {
+          id: 'milkPowder',
+          name: '奶粉',
+          img: PINK_IMG,
+          type: 'skill',
+          baseCost: UPGRADE_BY_ID.mouse.baseCost * 10,
+          growth: 1,
+          effect: 'mouseMultiplier2.5',
+          max: 1,
+          unlock: null,
+          description: '奶鼠的自动产量变为 2.5 倍',
+          emoji: '🥛'
+        },
+        {
+          id: 'drinkMilk',
+          name: '喝奶',
+          img: DRINK_MILK_IMG,
+          type: 'skill',
+          baseCost: UPGRADE_BY_ID.tea.baseCost * 10 + UPGRADE_BY_ID.little.baseCost * 10,
+          growth: 1,
+          effect: 'littleMultiplierPerTea',
+          max: 1,
+          unlock: null,
+          description: '每拥有 1 个奶茶，小奶蛙的产量倍率 +0.01',
+          emoji: '🧋'
+        },
+        {
+          id: 'overthrow',
+          name: '以下犯上',
+          img: THROW_UP_IMG,
+          type: 'skill',
+          baseCost: 250000,
+          growth: 1,
+          effect: 'clickAutoShare5',
+          max: 1,
+          unlock: null,
+          description: '单次点击额外获得当前每秒收益 5% 的笑声，并将奶蛙立绘替换为技能图标',
+          emoji: '🔥'
+        },
+        {
+          id: 'destiny',
+          name: '奶命由奶不由天',
+          img: DESTINY_IMG,
+          type: 'skill',
+          baseCost: 1000000,
+          growth: 1,
+          effect: 'clickCrit10',
+          max: 1,
+          unlock: null,
+          description: '手动点击有 10% 概率触发 10 倍暴击，并显示暴击专属立绘',
+          emoji: '🔥'
+        }
+      ];
+
+      const SKILL_BY_ID = {};
+      SKILLS.forEach((skill) => {
+        SKILL_BY_ID[skill.id] = skill;
+      });
+
+      const TYPE_LABEL = {
+        click: '点击收益',
+        auto: '自动产出',
+        autoClick: '自动点击',
+        final: '终极升级',
+        skill: '技能'
+      };
+
+      const UPGRADE_ORDER = ['frog', 'soy', 'bean', 'dog', 'poo', 'cat', 'mouse', 'tea', 'fish', 'little', 'sigma', 'hen', 'egg'];
+      // 底部立绘顺序；奶蛙（主立绘）和豆奶（位于主立绘右侧）不进入底部队列。
+      const LINEUP_IDS = ['bean', 'dog', 'poo', 'cat', 'mouse', 'tea', 'fish', 'little', 'sigma', 'hen', 'egg'];
+      const NON_ANIMATED_LINEUP_IDS = new Set(['egg']);
+      const BOUNCE_STAGGER_MS = 20;
+      // 素材可见区域的相对边界（由原图透明/白底像素测量），用于让豆奶的可见轮廓紧贴奶蛙右下角。
+      const SOY_ART_LEFT_INSET = 0.295;
+      const MAIN_PORTRAIT_ART = {
+        founder: { aspect: 2352 / 2880, visibleRight: 0.787 },
+        // 奶家架势立绘左右镜像后，可见右边界 = 1 - 0.146 = 0.854。
+        frogStance: { aspect: 1, visibleRight: 0.854 },
+        overthrow: { aspect: 720 / 760, visibleRight: 0.996 }
+      };
+
+      const NUMBER_UNITS = [
+        { value: 1e12, suffix: '兆' },
+        { value: 1e8, suffix: '亿' },
+        { value: 1e4, suffix: '万' }
+      ];
+
+      /* =========================================================
+         2. 状态
+         ========================================================= */
+      const els = {};
+      const cardRefs = new Map();
+      const skillRefs = new Map();
+      const lineupRefs = new Map();
+      const timing = {
+        lastFrameAt: 0,
+        autoCarryMs: 0,
+        bounceAnimation: null,
+        activePointerId: null,
+        portraitResetTimer: 0,
+        portraitResetDue: 0,
+        portraitResetRemaining: 0,
+        criticalEffectActive: false,
+        memberBounceAnimations: new Map()
+      };
+      let tabButtons = [];
+      let tabPanels = [];
+      let activeTab = null;
+      let sidebarCollapsed = false;
+      let imagePreloaders = [];
+      let currentModal = null;
+      let settingsConfirming = false;
+      let modalReturnFocus = null;
+      let gamePaused = false;
+      let pausedAnimations = [];
+      let pausedAudioElements = [];
+      let purchaseMode = 'x1';
+      let state = createDefaultState();
+
+      /* =========================================================
+         3. 通用工具与大数显示
+         ========================================================= */
+      function createEmptyOwned() {
+        const owned = {};
+        UPGRADES.forEach((upgrade) => {
+          owned[upgrade.id] = 0;
+        });
+        return owned;
+      }
+
+      function createEmptySkills() {
+        const skills = {};
+        SKILLS.forEach((skill) => {
+          skills[skill.id] = 0;
+        });
+        return skills;
+      }
+
+      function createDefaultState() {
+        return {
+          laughs: 0,
+          owned: createEmptyOwned(),
+          skills: createEmptySkills(),
+          portraitSkill: null,
+          lastSavedAt: Date.now()
+        };
+      }
+
+      function getOwned(id, owned = state.owned) {
+        return Number(owned[id]) || 0;
+      }
+
+      function getSkillOwned(id, skills = state.skills) {
+        return Number(skills[id]) || 0;
+      }
+
+      function setText(element, text) {
+        if (element && element.textContent !== text) {
+          element.textContent = text;
+        }
+      }
+
+      function canAfford(cost) {
+        return Number.isFinite(cost) && state.laughs + 1e-9 >= cost;
+      }
+
+      /*
+       * 大数显示：
+       * - 小于 1万：整数直接显示；像 11.5、2.35 这样的真实小数保留最多两位。
+       * - 大于等于 1万：使用 万 / 亿 / 兆，保留两位小数；四舍五入到下一个单位时自动进位。
+       */
+      function formatNumber(value) {
+        const number = Number(value);
+        if (Number.isNaN(number)) return '0';
+        if (!Number.isFinite(number)) return number < 0 ? '-∞' : '∞';
+        if (number < 0) return `-${formatNumber(-number)}`;
+
+        if (number < 10000) {
+          // 加一个极小容差，避免 13.225 这类价格因二进制浮点误差被舍成 13.22。
+          const rounded = Math.round((number + 1e-9) * 100) / 100;
+          if (rounded >= 10000) {
+            return `${(number / 10000).toFixed(2)}万`;
+          }
+          if (Number.isInteger(rounded)) return String(rounded);
+          return rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+        }
+
+        for (let index = 0; index < NUMBER_UNITS.length; index += 1) {
+          const unit = NUMBER_UNITS[index];
+          if (number < unit.value) continue;
+          const scaled = number / unit.value;
+          const rounded = Math.round((scaled + 1e-9) * 100) / 100;
+          if (rounded >= 10000 && index > 0) {
+            const biggerUnit = NUMBER_UNITS[index - 1];
+            return `${(number / biggerUnit.value).toFixed(2)}${biggerUnit.suffix}`;
+          }
+          return `${rounded.toFixed(2)}${unit.suffix}`;
+        }
+
+        return `${(number / 1e12).toFixed(2)}兆`;
+      }
+
+      function formatShortfall(amount) {
+        const text = formatNumber(amount);
+        return text === '0' ? '0.01' : text;
+      }
+
+      /* =========================================================
+         4. 数值公式
+         ========================================================= */
+      function getUpgradeCost(upgrade, ownedCount = getOwned(upgrade.id)) {
+        if (upgrade.max === 1) {
+          return upgrade.baseCost;
+        }
+        const offset = Number.isFinite(upgrade.priceOffset) ? upgrade.priceOffset : 0;
+        const exponent = Math.max(0, ownedCount + offset);
+        return upgrade.baseCost * Math.pow(upgrade.growth, exponent);
+      }
+
+      // 连续购买 quantity 次的总价。数值用等比数列求和，避免 x10 / 最大 时逐次累加误差。
+      function getBatchCost(upgrade, ownedCount, quantity) {
+        if (quantity <= 0) return 0;
+        if (upgrade.max === 1) return upgrade.baseCost * Math.min(quantity, 1);
+
+        const growth = upgrade.growth;
+        const firstPrice = getUpgradeCost(upgrade, ownedCount);
+        if (Math.abs(growth - 1) < 1e-12) return firstPrice * quantity;
+        return firstPrice * (Math.pow(growth, quantity) - 1) / (growth - 1);
+      }
+
+      // “最大”档位：在不超过当前笑声的前提下，最多能连续买多少次。
+      function getMaxAffordableQuantity(upgrade, ownedCount, budget) {
+        const remaining = upgrade.max === Infinity
+          ? Number.MAX_SAFE_INTEGER
+          : Math.max(0, upgrade.max - ownedCount);
+        if (remaining <= 0) return 0;
+        if (upgrade.max === 1) {
+          return budget + 1e-9 >= upgrade.baseCost ? 1 : 0;
+        }
+
+        const limit = budget + 1e-9;
+        let low = 0;
+        let high = 1;
+        while (high < remaining && getBatchCost(upgrade, ownedCount, high) <= limit) {
+          low = high;
+          if (high > 1e9) break;
+          high = Math.min(remaining, high * 2);
+        }
+
+        if (high >= remaining && getBatchCost(upgrade, ownedCount, remaining) <= limit) {
+          return remaining;
+        }
+
+        while (low + 1 < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (getBatchCost(upgrade, ownedCount, mid) <= limit) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return low;
+      }
+
+      function isUnlocked(upgrade, owned = state.owned, skills = state.skills) {
+        // 已经拥有的项目视为已解锁，避免旧档或迁移数据出现“已购但锁定”的矛盾状态。
+        if (getOwned(upgrade.id, owned) >= 1) return true;
+        if (upgrade.unlock === null) return true;
+        if (SKILL_BY_ID[upgrade.unlock]) {
+          return getSkillOwned(upgrade.unlock, skills) >= 1;
+        }
+        return getOwned(upgrade.unlock, owned) >= 1;
+      }
+
+      function isSkillUnlocked(skill, owned = state.owned, skills = state.skills) {
+        if (getSkillOwned(skill.id, skills) >= 1) return true;
+        switch (skill.id) {
+          case 'soyLove':
+            return true;
+          case 'frogStance':
+            return getClickYield(owned, skills) >= 10;
+          case 'milkPowder':
+            return getOwned('mouse', owned) >= 1;
+          case 'drinkMilk':
+            return getOwned('tea', owned) >= 1 && getOwned('little', owned) >= 1;
+          case 'overthrow':
+            return true;
+          case 'destiny':
+            return getAutoIncomeRate(owned, skills) >= 50000;
+          default:
+            return false;
+        }
+      }
+
+      function getLockMessage(upgrade) {
+        const prerequisite = upgrade.unlock;
+        if (prerequisite === null) return '';
+        if (prerequisite === 'soyLove' || prerequisite === 'soy') {
+          return '需先购买豆奶之恋';
+        }
+        const previous = UPGRADE_BY_ID[prerequisite];
+        return previous ? `需先购买${previous.name}` : '需先购买上一项';
+      }
+
+      function getClickBase(owned = state.owned) {
+        return INITIAL_CLICK_BASE + getOwned('frog', owned) * UPGRADE_BY_ID.frog.effect;
+      }
+
+      // 基础点击收益 × 奶家架势倍率；不包含“以下犯上”的自动收益 5% 加成。
+      function getCoreClickYield(owned = state.owned, skills = state.skills) {
+        const stanceMultiplier = getSkillOwned('frogStance', skills) >= 1 ? 2 : 1;
+        return getClickBase(owned) * stanceMultiplier;
+      }
+
+      // 单个 auto 类型角色经过技能加成后的每秒产出（不含豆奶的自动点击）。
+      function getPassiveUnitAutoOutput(upgrade, owned = state.owned, skills = state.skills) {
+        if (upgrade.type !== 'auto') return 0;
+        let unit = upgrade.effect;
+        if (upgrade.id === 'mouse' && getSkillOwned('milkPowder', skills) >= 1) {
+          unit *= 2.5;
+        }
+        if (upgrade.id === 'little' && getSkillOwned('drinkMilk', skills) >= 1) {
+          unit *= 1 + 0.01 * getOwned('tea', owned);
+        }
+        return unit;
+      }
+
+      // 除奶蛋和豆奶以外的自动收益。单独抽出来，供奶蛋复制和“以下犯上”的 5% 点击加成做无循环依赖的计算。
+      function getOtherAutoGains(owned = state.owned, skills = state.skills) {
+        const gains = {};
+        UPGRADES.forEach((upgrade) => {
+          if (upgrade.type !== 'auto') return;
+          const count = getOwned(upgrade.id, owned);
+          const amount = count * getPassiveUnitAutoOutput(upgrade, owned, skills);
+          if (amount > 0) gains[upgrade.id] = amount;
+        });
+        return gains;
+      }
+
+      function getOtherAutoIncomeRate(owned = state.owned, skills = state.skills) {
+        const gains = getOtherAutoGains(owned, skills);
+        let total = 0;
+        Object.keys(gains).forEach((id) => {
+          total += gains[id];
+        });
+        return total;
+      }
+
+      // 除豆奶以外的自动收益，包含奶蛋复制其他奶家人所得的那一份。
+      function getPassiveAutoGains(owned = state.owned, skills = state.skills) {
+        const gains = getOtherAutoGains(owned, skills);
+        if (getOwned('egg', owned) >= 1) {
+          const copied = getOtherAutoIncomeRate(owned, skills) * UPGRADE_BY_ID.egg.effect;
+          if (copied > 0) gains.egg = copied;
+        }
+        return gains;
+      }
+
+      function getPassiveAutoIncomeRate(owned = state.owned, skills = state.skills) {
+        const gains = getPassiveAutoGains(owned, skills);
+        let total = 0;
+        Object.keys(gains).forEach((id) => {
+          total += gains[id];
+        });
+        return total;
+      }
+
+      /*
+       * 单次点击收益：
+       * 基础点击收益 × 奶家架势倍率；
+       * “以下犯上”再额外增加“当前每秒自动收益（此时豆奶仍按未加成的核心点击收益计算）的 5%”。
+       * 这个加成也会作用到豆奶的自动点击上，但计算基数本身不递归，避免豆奶越多出现无限循环。
+       */
+      function getClickYield(owned = state.owned, skills = state.skills) {
+        const core = getCoreClickYield(owned, skills);
+        if (getSkillOwned('overthrow', skills) <= 0) return core;
+
+        const automaticBase = getPassiveAutoIncomeRate(owned, skills)
+          + getOwned('soy', owned) * core;
+        return core + automaticBase * 0.05;
+      }
+
+      /*
+       * 每个奶家人角色“一跳”的自动收益：
+       * - 所有 auto 类型：数量 × 每只产出（奶粉、喝奶等技能在这里生效）
+       * - 奶蛋：复制其他奶家人（不含奶蛙、豆奶）当前每秒产出之和
+       * - 豆奶：数量 × 当前单次点击收益（每个豆奶每秒自动点击 1 次奶蛙）
+       */
+      function getAutomationGains(owned = state.owned, skills = state.skills) {
+        const gains = getPassiveAutoGains(owned, skills);
+        const clickYield = getClickYield(owned, skills);
+        const soyCount = getOwned('soy', owned);
+        const soyGain = soyCount * clickYield * UPGRADE_BY_ID.soy.effect;
+        if (soyGain > 0) gains.soy = soyGain;
+
+        return gains;
+      }
+
+      function getAutoIncomeRate(owned = state.owned, skills = state.skills) {
+        const gains = getAutomationGains(owned, skills);
+        let total = 0;
+        Object.keys(gains).forEach((id) => {
+          total += gains[id];
+        });
+        return total;
+      }
+
+      /*
+       * 卡片上展示的“单个产量 / 每秒产量”：
+       * - 自动角色：单个 = 单只每秒产出（含奶粉、喝奶加成）；每秒 = 单个 × 当前数量
+       * - 豆奶：单个 = 当前单次点击收益；每秒 = 豆奶数量 × 单次点击收益
+       * - 奶蛋：单个 = 其他奶家人（不含奶蛙、豆奶）当前每秒产出之和；每秒 = 已拥有时这一份，否则 0
+       * - 奶蛙：单个点击提升 × 当前倍率；每秒自动产量为 0（点击升级不直接自动产出）
+       */
+      function getUpgradeOutputStats(upgrade, owned = state.owned, skills = state.skills) {
+        const count = getOwned(upgrade.id, owned);
+        const formatOutput = (amount) => (amount > 0 ? `+${formatNumber(amount)}/秒` : '0/秒');
+
+        if (upgrade.type === 'click') {
+          const stanceMultiplier = getSkillOwned('frogStance', skills) >= 1 ? 2 : 1;
+          return {
+            unitText: `+${formatNumber(upgrade.effect * stanceMultiplier)} 点击`,
+            totalText: '0/秒'
+          };
+        }
+
+        let unit = 0;
+        if (upgrade.type === 'auto') {
+          unit = getPassiveUnitAutoOutput(upgrade, owned, skills);
+        } else if (upgrade.type === 'final') {
+          unit = getOtherAutoIncomeRate(owned, skills) * upgrade.effect;
+        } else if (upgrade.type === 'autoClick') {
+          unit = getClickYield(owned, skills) * upgrade.effect;
+        }
+
+        const total = unit * count;
+        return { unitText: formatOutput(unit), totalText: formatOutput(total) };
+      }
+
+      function getOrderedUpgrades() {
+        // 固定顺序；豆奶在解锁后位于第二位，其余角色按确认后的顺序排列。
+        // 未满足解锁条件的角色不显示。
+        return UPGRADE_ORDER
+          .map((id) => UPGRADE_BY_ID[id])
+          .filter((upgrade) => isUnlocked(upgrade));
+      }
+
+      function getVisibleSkills() {
+        return SKILLS
+          .filter((skill) => isSkillUnlocked(skill))
+          .sort((a, b) => a.baseCost - b.baseCost);
+      }
+
+      /* =========================================================
+         5. 读档、旧档迁移与离线结算
+         ========================================================= */
+      function readSave() {
+        let raw = null;
+        try {
+          raw = window.localStorage.getItem(SAVE_KEY);
+        } catch (error) {
+          // localStorage 不可用时静默继续，游戏仍能运行。
+          return null;
+        }
+
+        if (!raw) return null;
+
+        try {
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return null;
+
+          const rawLaughs = Number(data.laughs);
+          const savedLaughs = Number.isFinite(rawLaughs) && rawLaughs > 0 ? rawLaughs : 0;
+
+          const rawOwned = data.owned && typeof data.owned === 'object' ? data.owned : {};
+          const owned = createEmptyOwned();
+          UPGRADES.forEach((upgrade) => {
+            const count = Number(rawOwned[upgrade.id]);
+            if (!Number.isFinite(count) || count <= 0) {
+              owned[upgrade.id] = 0;
+            } else {
+              const whole = Math.floor(count);
+              owned[upgrade.id] = upgrade.max === 1 ? Math.min(1, whole) : whole;
+            }
+          });
+
+          const rawSkills = data.skills && typeof data.skills === 'object' ? data.skills : {};
+          const skills = createEmptySkills();
+          SKILLS.forEach((skill) => {
+            const count = Number(rawSkills[skill.id]);
+            if (!Number.isFinite(count) || count <= 0) {
+              skills[skill.id] = 0;
+            } else {
+              const whole = Math.floor(count);
+              skills[skill.id] = skill.max === 1 ? Math.min(1, whole) : whole;
+            }
+          });
+
+          // 旧版（没有 skills 字段）迁移：已拥有豆奶的旧档视为已购买「豆奶之恋」。
+          if (owned.soy >= 1) skills.soyLove = 1;
+          // 豆奶之恋包含赠送的 1 个豆奶；若技能已购而豆奶数量缺失，则补回 1 个。
+          if (skills.soyLove >= 1 && owned.soy < 1) owned.soy = 1;
+
+          const rawSavedAt = Number(data.lastSavedAt);
+          const lastSavedAt = Number.isFinite(rawSavedAt) && rawSavedAt > 0 ? rawSavedAt : null;
+
+          const rawCarry = Number(data.autoCarryMs);
+          const autoCarryMs = Number.isFinite(rawCarry) && rawCarry > 0 && rawCarry < 1000
+            ? rawCarry
+            : 0;
+
+          // 记录最后购买的头像替换技能；旧档没有这个字段时按“以下犯上优先”补一个默认值。
+          let portraitSkill = null;
+          if (data.portraitSkill === 'overthrow' && skills.overthrow >= 1) {
+            portraitSkill = 'overthrow';
+          } else if (data.portraitSkill === 'frogStance' && skills.frogStance >= 1) {
+            portraitSkill = 'frogStance';
+          } else if (skills.overthrow >= 1) {
+            portraitSkill = 'overthrow';
+          } else if (skills.frogStance >= 1) {
+            portraitSkill = 'frogStance';
+          }
+
+          return { laughs: savedLaughs, owned, skills, portraitSkill, lastSavedAt, autoCarryMs };
+        } catch (error) {
+          // 存档损坏时当作新游戏开始，不让页面报错。
+          return null;
+        }
+      }
+
+      function loadOrCreateState() {
+        const loaded = readSave();
+
+        if (!loaded) {
+          state = createDefaultState();
+          timing.autoCarryMs = 0;
+          return 0;
+        }
+
+        state = {
+          laughs: loaded.laughs,
+          owned: loaded.owned,
+          skills: loaded.skills,
+          portraitSkill: loaded.portraitSkill,
+          lastSavedAt: loaded.lastSavedAt === null ? Date.now() : loaded.lastSavedAt
+        };
+        timing.autoCarryMs = loaded.autoCarryMs;
+
+        let offlineGain = 0;
+        if (loaded.lastSavedAt !== null) {
+          const elapsedSeconds = Math.max(0, (Date.now() - loaded.lastSavedAt) / 1000);
+          const countedSeconds = Math.min(Math.floor(elapsedSeconds), OFFLINE_CAP_SECONDS);
+          offlineGain = countedSeconds * getAutoIncomeRate();
+          if (offlineGain > 0) {
+            state.laughs += offlineGain;
+          }
+        }
+
+        state.lastSavedAt = Date.now();
+        return offlineGain;
+      }
+
+      function saveGame() {
+        settleAuto();
+        const now = Date.now();
+        state.lastSavedAt = now;
+        const payload = JSON.stringify({
+          version: 4,
+          laughs: state.laughs,
+          owned: state.owned,
+          skills: state.skills,
+          portraitSkill: state.portraitSkill,
+          lastSavedAt: now,
+          autoCarryMs: timing.autoCarryMs
+        });
+        try {
+          window.localStorage.setItem(SAVE_KEY, payload);
+        } catch (error) {
+          // 隐私模式、配额不足或其他 localStorage 异常：静默跳过保存。
+        }
+      }
+
+      /* =========================================================
+         6. 自动产出与自动点击（rAF + 时间差，整秒结算）
+         ========================================================= */
+      function playMemberBounce(member, delayMs) {
+        if (!member || NON_ANIMATED_LINEUP_IDS.has(member.dataset.memberId)) return;
+        const portrait = member.querySelector('.portrait');
+        if (!portrait || typeof portrait.animate !== 'function') return;
+
+        const id = member.dataset.memberId;
+        const previous = timing.memberBounceAnimations.get(id);
+        if (previous) previous.cancel();
+
+        const animation = portrait.animate(
+          [
+            { transform: 'scale(1, 1)' },
+            { transform: 'scale(1.07, 0.94)', offset: 0.28 },
+            { transform: 'scale(0.97, 1.04)', offset: 0.62 },
+            { transform: 'scale(1, 1)', offset: 1 }
+          ],
+          {
+            duration: 360,
+            delay: delayMs,
+            easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)'
+          }
+        );
+        timing.memberBounceAnimations.set(id, animation);
+        animation.addEventListener('finish', () => {
+          if (timing.memberBounceAnimations.get(id) === animation) {
+            timing.memberBounceAnimations.delete(id);
+          }
+        }, { once: true });
+      }
+
+      function showMemberGain(id, amount) {
+        if (!(amount > 0)) return;
+        const host = id === 'soy' ? els.soySide : lineupRefs.get(id);
+        if (!host) return;
+        const pop = host.querySelector('[data-pop]');
+        if (!pop) return;
+
+        // 数字飘字使用深金黄色；豆奶在奶蛙右侧，其余角色在自己的头像头顶。
+        pop.textContent = `+${formatNumber(amount)}`;
+        pop.classList.remove('is-show');
+        void pop.offsetWidth;
+        pop.classList.add('is-show');
+
+        // 除奶蛋外，底部立绘按从左到右的顺序，每隔 20ms 依次 Q 弹缩放。
+        if (LINEUP_IDS.includes(id) && !NON_ANIMATED_LINEUP_IDS.has(id)) {
+          const animatedMembers = Array.from(els.familyLineup.children).filter(
+            (member) => !NON_ANIMATED_LINEUP_IDS.has(member.dataset.memberId)
+          );
+          const index = animatedMembers.indexOf(host);
+          playMemberBounce(host, index >= 0 ? index * BOUNCE_STAGGER_MS : 0);
+        }
+      }
+
+      function settleAuto(now = performance.now()) {
+        // 暂停期间不累计自动收益，并把时间原点持续推进，继续时不会补算暂停中的时间。
+        if (gamePaused) {
+          timing.lastFrameAt = now;
+          return false;
+        }
+
+        const incomeRate = getAutoIncomeRate();
+
+        // 没有任何自动收益来源时，不积累时间，避免刚买下第一个自动角色就补发之前的收益。
+        if (!(incomeRate > 0)) {
+          timing.autoCarryMs = 0;
+          timing.lastFrameAt = now;
+          return false;
+        }
+
+        // 时间只向前走：如果某次调用拿到的时间戳略早于上一帧（例如购买事件与 rAF 的先后顺序），
+        // 保留原来的 lastFrameAt，不要把已经积累的进度倒回去。
+        if (!Number.isFinite(now) || now <= timing.lastFrameAt) return false;
+        let elapsedMs = now - timing.lastFrameAt;
+        timing.lastFrameAt = now;
+
+        // 标签页被挂起或电脑休眠时，一次补算上限为 2 小时。
+        elapsedMs = Math.min(elapsedMs, OFFLINE_CAP_SECONDS * 1000);
+        timing.autoCarryMs += elapsedMs;
+
+        const ticks = Math.floor(timing.autoCarryMs / 1000);
+        if (ticks <= 0) return false;
+
+        timing.autoCarryMs -= ticks * 1000;
+
+        const gains = getAutomationGains();
+        let totalGain = 0;
+        Object.keys(gains).forEach((id) => {
+          totalGain += gains[id] * ticks;
+        });
+        state.laughs += totalGain;
+
+        // 每个角色每跳在自己的立绘头顶弹一次对应的合计收益。
+        // 标签页隐藏或在关闭页面途中不弹，避免补算时出现无意义的弹字。
+        if (document.visibilityState !== 'hidden') {
+          Object.keys(gains).forEach((id) => {
+            showMemberGain(id, gains[id] * ticks);
+          });
+        }
+
+        return true;
+      }
+
+      /* =========================================================
+         7. 立绘渲染与加载失败占位
+         ========================================================= */
+      function portraitMarkup(item, extraClass = '', alt = '') {
+        const className = extraClass ? ` ${extraClass}` : '';
+        const imageClass = item.mirror ? ' class="is-mirrored"' : '';
+        return [
+          `<span class="portrait${className}" data-portrait>`,
+          `  <img src="${item.img}" alt="${alt}"${imageClass} draggable="false">`,
+          '  <span class="portrait-fallback" hidden aria-hidden="true">',
+          `    <span class="fallback-emoji">${item.emoji || '🐸'}</span>`,
+          `    <span class="fallback-name">${item.name}</span>`,
+          '  </span>',
+          '</span>'
+        ].join('');
+      }
+
+      function bindPortraitFallbacks(root) {
+        if (!root) return;
+        const portraits = [];
+        if (root.matches && root.matches('[data-portrait]')) portraits.push(root);
+        if (root.querySelectorAll) portraits.push(...root.querySelectorAll('[data-portrait]'));
+
+        portraits.forEach((portrait) => {
+          if (portrait.dataset.fallbackBound === '1') return;
+          portrait.dataset.fallbackBound = '1';
+
+          const image = portrait.querySelector('img');
+          const fallback = portrait.querySelector('.portrait-fallback');
+          if (!image || !fallback) return;
+
+          const showFallback = () => {
+            portrait.classList.add('is-fallback');
+            image.hidden = true;
+            fallback.hidden = false;
+          };
+
+          const showImage = () => {
+            if (image.naturalWidth <= 0) return;
+            portrait.classList.remove('is-fallback');
+            image.hidden = false;
+            fallback.hidden = true;
+          };
+
+          image.addEventListener('error', showFallback);
+          image.addEventListener('load', showImage);
+
+          // 监听器绑定前，图片可能已加载完成或已经失败。
+          if (image.complete) {
+            if (image.naturalWidth > 0) {
+              showImage();
+            } else if (image.currentSrc || image.src) {
+              showFallback();
+            }
+          }
+        });
+      }
+
+      /* =========================================================
+         8. 底部奶家人队列：只放立绘，不加卡片和名字
+         ========================================================= */
+      function renderLineup() {
+        const existing = new Set(
+          Array.from(els.familyLineup.children, (child) => child.dataset.memberId)
+        );
+
+        LINEUP_IDS.forEach((id, orderIndex) => {
+          if (getOwned(id) <= 0 || existing.has(id)) return;
+          const upgrade = UPGRADE_BY_ID[id];
+          const member = document.createElement('div');
+          member.className = 'lineup-member';
+          member.dataset.memberId = id;
+          member.setAttribute('role', 'listitem');
+          if (!NON_ANIMATED_LINEUP_IDS.has(id)) {
+            member.classList.add('is-sway');
+            member.style.setProperty('--sway-dur', '2.6s');
+            member.style.setProperty('--sway-delay', `${(-0.31 * orderIndex).toFixed(2)}s`);
+          }
+          member.innerHTML = [
+            '<span class="lineup-sway">',
+            portraitMarkup(upgrade, '', upgrade.name),
+            '</span>',
+            '<span class="member-pop" data-pop aria-hidden="true"></span>'
+          ].join('');
+          els.familyLineup.appendChild(member);
+          bindPortraitFallbacks(member);
+
+          const pop = member.querySelector('[data-pop]');
+          if (pop) {
+            pop.addEventListener('animationend', () => pop.classList.remove('is-show'));
+          }
+        });
+
+        // 正常获得顺序已经有序；这里兜底排序，兼容不完整的手动存档。
+        const children = Array.from(els.familyLineup.children);
+        const order = new Map(LINEUP_IDS.map((id, index) => [id, index]));
+        const ordered = children.slice().sort((a, b) => {
+          const orderA = order.has(a.dataset.memberId) ? order.get(a.dataset.memberId) : LINEUP_IDS.length;
+          const orderB = order.has(b.dataset.memberId) ? order.get(b.dataset.memberId) : LINEUP_IDS.length;
+          return orderA - orderB;
+        });
+        if (ordered.some((child, index) => child !== children[index])) {
+          ordered.forEach((child) => els.familyLineup.appendChild(child));
+        }
+
+        lineupRefs.clear();
+        ordered.forEach((child) => lineupRefs.set(child.dataset.memberId, child));
+      }
+
+      function positionSoyCompanion() {
+        if (!els.frogButton || !els.soySide || els.soySide.hidden) return;
+        const buttonWidth = els.frogButton.offsetWidth;
+        const buttonHeight = els.frogButton.offsetHeight;
+        const soyWidth = els.soySide.offsetWidth;
+        if (!(buttonWidth > 0) || !(buttonHeight > 0) || !(soyWidth > 0)) return;
+
+        // 按当前永久立绘的实际可见轮廓计算，不随点击/暴击临时立绘跳动。
+        const art = MAIN_PORTRAIT_ART[getPermanentPortraitKey()] || MAIN_PORTRAIT_ART.founder;
+        const drawnHeight = Math.min(buttonHeight, buttonWidth / art.aspect);
+        const drawnWidth = drawnHeight * art.aspect;
+        const drawnLeft = (buttonWidth - drawnWidth) / 2;
+        const frogVisibleRight = drawnLeft + drawnWidth * art.visibleRight;
+        const overlap = Math.max(2, Math.min(6, buttonWidth * 0.015));
+        const left = Math.max(0, frogVisibleRight - soyWidth * SOY_ART_LEFT_INSET - overlap);
+        els.soySide.style.left = `${left.toFixed(2)}px`;
+      }
+
+      function syncSoyCompanion() {
+        const shouldShow = getOwned('soy') >= 1;
+        els.soySide.hidden = !shouldShow;
+        if (shouldShow) {
+          bindPortraitFallbacks(els.soySide);
+          positionSoyCompanion();
+        } else {
+          els.soySide.style.left = '';
+        }
+      }
+
+      /* =========================================================
+         9. 侧栏卡片渲染与数值刷新
+         ========================================================= */
+      function sideCardMarkup(item, isSkill) {
+        const typeLabel = TYPE_LABEL[item.type] || '升级';
+        const dataKey = isSkill ? 'skill' : 'upgrade';
+        const buyKey = isSkill ? 'data-buy-skill' : 'data-buy-upgrade';
+        const outputs = isSkill ? [] : [
+          '    <div class="side-outputs">',
+          '      <span class="output-pair"><span class="output-label">单个产量</span><strong data-unit-output>0</strong></span>',
+          '      <span class="output-pair"><span class="output-label">每秒产量</span><strong data-total-output>0</strong></span>',
+          '    </div>'
+        ];
+        return [
+          `<article class="side-card is-locked" role="listitem" data-${dataKey}="${item.id}" aria-labelledby="card-title-${item.id}">`,
+          `  ${portraitMarkup(item, 'side-thumb')}`,
+          '  <div class="side-main">',
+          '    <div class="side-head">',
+          `      <h3 class="side-name" id="card-title-${item.id}">${item.name}</h3>`,
+          `      <span class="side-type">${typeLabel}</span>`,
+          '      <span class="side-count">已购 <strong data-owned>0</strong> / <span data-max>∞</span></span>',
+          '    </div>',
+          `    <p class="side-desc">${item.description}</p>`,
+          ...outputs,
+          '    <div class="side-foot">',
+          '      <span class="side-price"><span class="price-label">当前价格</span><strong data-price>0</strong><span class="price-unit">笑声</span></span>',
+          `      <button class="buy-button" type="button" ${buyKey}="${item.id}" disabled>需先购买上一项</button>`,
+          '    </div>',
+          '  </div>',
+          '</article>'
+        ].join('\n');
+      }
+
+      function collectCardRefs(listElement, map, dataKey) {
+        map.clear();
+        listElement.querySelectorAll('[data-owned]').forEach((ownedNode) => {
+          const root = ownedNode.closest('.side-card');
+          if (!root) return;
+          const id = root.dataset[dataKey];
+          if (!id) return;
+          map.set(id, {
+            root,
+            owned: ownedNode,
+            max: root.querySelector('[data-max]'),
+            price: root.querySelector('[data-price]'),
+            button: root.querySelector('.buy-button'),
+            unitOutput: root.querySelector('[data-unit-output]'),
+            totalOutput: root.querySelector('[data-total-output]')
+          });
+        });
+      }
+
+      function buildUpgradeCards() {
+        els.upgradeList.innerHTML = getOrderedUpgrades().map((upgrade) => sideCardMarkup(upgrade, false)).join('\n');
+        collectCardRefs(els.upgradeList, cardRefs, 'upgrade');
+        bindPortraitFallbacks(els.upgradeList);
+      }
+
+      function buildSkillCards() {
+        els.skillList.innerHTML = getVisibleSkills().map((skill) => sideCardMarkup(skill, true)).join('\n');
+        collectCardRefs(els.skillList, skillRefs, 'skill');
+        bindPortraitFallbacks(els.skillList);
+      }
+
+      function captureVisibleListState() {
+        return {
+          upgrades: getOrderedUpgrades().map((upgrade) => upgrade.id).join('|'),
+          skills: getVisibleSkills().map((skill) => skill.id).join('|')
+        };
+      }
+
+      function rebuildListsIfChanged(before) {
+        const after = captureVisibleListState();
+        if (before.upgrades === after.upgrades && before.skills === after.skills) return;
+
+        const scrollTop = els.sidebarBody.scrollTop;
+        if (before.upgrades !== after.upgrades) buildUpgradeCards();
+        if (before.skills !== after.skills) buildSkillCards();
+        els.sidebarBody.scrollTop = scrollTop;
+      }
+
+      function getUpgradePurchasePlan(upgrade, ownedCount, budget = state.laughs) {
+        if (ownedCount >= upgrade.max) {
+          return { maxed: true, quantity: 0, cost: 0, affordable: false };
+        }
+
+        if (purchaseMode === 'max') {
+          const quantity = getMaxAffordableQuantity(upgrade, ownedCount, budget);
+          const cost = getBatchCost(upgrade, ownedCount, quantity);
+          return {
+            maxed: false,
+            quantity,
+            cost,
+            affordable: quantity > 0 && Number.isFinite(cost) && budget + 1e-9 >= cost
+          };
+        }
+
+        const quantity = purchaseMode === 'x10'
+          ? Math.min(10, upgrade.max - ownedCount)
+          : 1;
+        const cost = getBatchCost(upgrade, ownedCount, quantity);
+        return {
+          maxed: false,
+          quantity,
+          cost,
+          affordable: Number.isFinite(cost) && budget + 1e-9 >= cost
+        };
+      }
+
+      function updateSideCard(item, refs, unlocked, owned, cost) {
+        const maxed = owned >= item.max;
+        const costFinite = Number.isFinite(cost);
+        const affordable = unlocked && !maxed && costFinite && canAfford(cost);
+
+        let buttonText;
+        let disabled = true;
+        if (!unlocked) {
+          buttonText = getLockMessage(item);
+        } else if (maxed) {
+          buttonText = '已购买';
+        } else if (!costFinite) {
+          buttonText = '已达上限';
+        } else if (!affordable) {
+          buttonText = `还差 ${formatShortfall(cost - state.laughs)} 笑声`;
+        } else {
+          buttonText = `购买 · ${formatNumber(cost)} 笑声`;
+          disabled = false;
+        }
+
+        refs.root.classList.toggle('is-locked', !unlocked);
+        refs.root.classList.toggle('is-bought', maxed);
+        refs.root.classList.toggle('is-affordable', affordable);
+        refs.root.classList.toggle('is-poor', unlocked && !maxed && !affordable);
+
+        setText(refs.owned, formatNumber(owned));
+        setText(refs.max, item.max === Infinity ? '∞' : String(item.max));
+        setText(refs.price, formatNumber(cost));
+        setText(refs.button, buttonText);
+        if (refs.button.disabled !== disabled) {
+          refs.button.disabled = disabled;
+        }
+
+        const title = !unlocked
+          ? getLockMessage(item)
+          : maxed
+            ? '已购买'
+            : costFinite
+              ? `花费 ${formatNumber(cost)} 笑声购买${item.name}`
+              : '';
+        if (refs.button.title !== title) {
+          refs.button.title = title;
+        }
+      }
+
+      function updateUpgradeCard(upgrade, refs, unlocked, owned) {
+        const maxed = owned >= upgrade.max;
+        const unitPrice = getUpgradeCost(upgrade, owned);
+        const plan = maxed ? null : getUpgradePurchasePlan(upgrade, owned, state.laughs);
+        const affordable = Boolean(unlocked && !maxed && plan && plan.affordable && plan.quantity > 0);
+
+        let buttonText;
+        let disabled = true;
+        if (!unlocked) {
+          buttonText = getLockMessage(upgrade);
+        } else if (maxed) {
+          buttonText = '已购买';
+        } else if (affordable) {
+          buttonText = purchaseMode === 'x1'
+            ? `购买 · ${formatNumber(plan.cost)} 笑声`
+            : `购买 ×${formatNumber(plan.quantity)} · ${formatNumber(plan.cost)} 笑声`;
+          disabled = false;
+        } else if (purchaseMode === 'max') {
+          buttonText = Number.isFinite(unitPrice)
+            ? `还差 ${formatShortfall(Math.max(0, unitPrice - state.laughs))} 笑声`
+            : '无法购买';
+        } else {
+          buttonText = plan && Number.isFinite(plan.cost)
+            ? `还差 ${formatShortfall(Math.max(0, plan.cost - state.laughs))} 笑声`
+            : '无法购买';
+        }
+
+        refs.root.classList.toggle('is-locked', !unlocked);
+        refs.root.classList.toggle('is-bought', maxed);
+        refs.root.classList.toggle('is-affordable', affordable);
+        refs.root.classList.toggle('is-poor', unlocked && !maxed && !affordable);
+
+        setText(refs.owned, formatNumber(owned));
+        setText(refs.max, upgrade.max === Infinity ? '∞' : String(upgrade.max));
+        setText(refs.price, formatNumber(unitPrice));
+
+        const outputs = getUpgradeOutputStats(upgrade, state.owned, state.skills);
+        setText(refs.unitOutput, outputs.unitText);
+        setText(refs.totalOutput, outputs.totalText);
+
+        setText(refs.button, buttonText);
+        if (refs.button.disabled !== disabled) {
+          refs.button.disabled = disabled;
+        }
+
+        let title;
+        if (!unlocked) {
+          title = getLockMessage(upgrade);
+        } else if (maxed) {
+          title = '已购买';
+        } else if (affordable) {
+          title = `花费 ${formatNumber(plan.cost)} 笑声购买${upgrade.name} ×${plan.quantity}`;
+        } else {
+          title = '当前档位暂时买不起';
+        }
+        if (refs.button.title !== title) {
+          refs.button.title = title;
+        }
+      }
+
+      function updateUpgradeCards() {
+        cardRefs.forEach((refs, id) => {
+          const upgrade = UPGRADE_BY_ID[id];
+          if (!upgrade) return;
+          updateUpgradeCard(upgrade, refs, isUnlocked(upgrade), getOwned(id));
+        });
+      }
+
+      function updateSkillCards() {
+        skillRefs.forEach((refs, id) => {
+          const skill = SKILL_BY_ID[id];
+          if (!skill) return;
+          const owned = getSkillOwned(id);
+          updateSideCard(skill, refs, true, owned, skill.baseCost);
+        });
+      }
+
+      function refreshGameUI() {
+        setText(els.laughCount, formatNumber(state.laughs));
+        setText(els.autoRate, formatNumber(getAutoIncomeRate()));
+        setText(els.clickYield, formatNumber(getClickYield()));
+        updateUpgradeCards();
+        updateSkillCards();
+      }
+
+      /* =========================================================
+         10. 点击逻辑：回弹、浮动文字、临时切换主图
+         ========================================================= */
+      function cancelBounceAnimation() {
+        if (timing.bounceAnimation) {
+          timing.bounceAnimation.cancel();
+          timing.bounceAnimation = null;
+        }
+      }
+
+      function playBounceAnimation(peak = 1.1) {
+        if (typeof els.frogButton.animate !== 'function') return;
+        cancelBounceAnimation();
+        const animation = els.frogButton.animate(
+          [
+            { transform: 'scale(0.9)' },
+            { transform: `scale(${peak})`, offset: 0.46 },
+            { transform: 'scale(1)', offset: 1 }
+          ],
+          {
+            duration: 290,
+            easing: 'cubic-bezier(0.22, 0.8, 0.28, 1)'
+          }
+        );
+        timing.bounceAnimation = animation;
+        animation.addEventListener('finish', () => {
+          if (timing.bounceAnimation === animation) timing.bounceAnimation = null;
+        }, { once: true });
+      }
+
+      function handleFrogPointerDown(event) {
+        if (gamePaused) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (timing.activePointerId !== null) return;
+
+        timing.activePointerId = event.pointerId;
+        cancelBounceAnimation();
+        els.frogButton.classList.add('is-pressed');
+
+        try {
+          els.frogButton.setPointerCapture(event.pointerId);
+        } catch (error) {
+          // 某些旧环境不支持指针捕获，不影响点击本身。
+        }
+      }
+
+      function releaseFrogPress(event, wasCancelled) {
+        if (timing.activePointerId !== event.pointerId) return;
+        timing.activePointerId = null;
+        els.frogButton.classList.remove('is-pressed');
+
+        try {
+          els.frogButton.releasePointerCapture(event.pointerId);
+        } catch (error) {
+          // 指针捕获可能已经自动释放。
+        }
+
+        playBounceAnimation(wasCancelled ? 1.02 : 1.1);
+      }
+
+      function getPermanentPortraitKey() {
+        if (state.portraitSkill === 'overthrow' && getSkillOwned('overthrow') >= 1) {
+          return 'overthrow';
+        }
+        if (state.portraitSkill === 'frogStance' && getSkillOwned('frogStance') >= 1) {
+          return 'frogStance';
+        }
+        return 'founder';
+      }
+
+      function getPermanentMainPortrait() {
+        const key = getPermanentPortraitKey();
+        if (key === 'overthrow') return THROW_UP_IMG;
+        if (key === 'frogStance') return FROG_STANCE_IMG;
+        return FOUNDER_IMG;
+      }
+
+      function setMainPortraitSource(source) {
+        const image = els.mainPortraitImage;
+        if (image.getAttribute('src') !== source) {
+          image.setAttribute('src', source);
+        }
+        image.classList.toggle('is-mirrored', source === FROG_STANCE_IMG);
+      }
+
+      function restoreMainPortrait() {
+        setMainPortraitSource(getPermanentMainPortrait());
+      }
+
+      function schedulePortraitRestore(delayMs) {
+        window.clearTimeout(timing.portraitResetTimer);
+        timing.portraitResetRemaining = Math.max(0, delayMs);
+        timing.portraitResetDue = performance.now() + timing.portraitResetRemaining;
+        timing.portraitResetTimer = window.setTimeout(() => {
+          timing.portraitResetTimer = 0;
+          timing.portraitResetRemaining = 0;
+          timing.portraitResetDue = 0;
+          timing.criticalEffectActive = false;
+          restoreMainPortrait();
+        }, timing.portraitResetRemaining);
+      }
+
+      function showTemporaryPortrait(source, isCritical = false) {
+        // 手动点击的临时立绘：从本次点击开始计时 1 秒，然后回到当前永久立绘。
+        setMainPortraitSource(source);
+        timing.criticalEffectActive = Boolean(isCritical);
+        schedulePortraitRestore(1000);
+      }
+
+      function pausePortraitTimer() {
+        if (!timing.portraitResetTimer) return;
+        timing.portraitResetRemaining = Math.max(0, timing.portraitResetDue - performance.now());
+        window.clearTimeout(timing.portraitResetTimer);
+        timing.portraitResetTimer = 0;
+      }
+
+      function resumePortraitTimer() {
+        if (!timing.portraitResetTimer && timing.portraitResetRemaining > 0) {
+          schedulePortraitRestore(timing.portraitResetRemaining);
+        }
+      }
+
+      function spawnFloatingGain(gain, event) {
+        const rect = els.frogButton.getBoundingClientRect();
+        const hasPointerPosition = Boolean(event)
+          && event.detail > 0
+          && (event.clientX !== 0 || event.clientY !== 0);
+        const x = hasPointerPosition ? event.clientX : rect.left + rect.width / 2;
+        const y = hasPointerPosition ? event.clientY : rect.top + rect.height * 0.44;
+
+        const float = document.createElement('span');
+        float.className = 'float-gain';
+        float.textContent = `+${formatNumber(gain)} 笑声`;
+        float.style.left = `${x}px`;
+        float.style.top = `${y}px`;
+        float.style.setProperty('--drift', `${((Math.random() * 2) - 1) * 38}px`);
+        float.style.setProperty('--tilt', `${((Math.random() * 2) - 1) * 4}deg`);
+        els.floatLayer.appendChild(float);
+
+        const remove = () => float.remove();
+        float.addEventListener('animationend', remove, { once: true });
+      }
+
+      function prepareGameAudio() {
+        if (els.laughSound) {
+          els.laughSound.src = LAUGH_SOUND_URL;
+          els.laughSound.load();
+        }
+        if (els.andiSound) {
+          els.andiSound.src = ANDI_SOUND_URL;
+          els.andiSound.load();
+        }
+      }
+
+      function playGameAudio(audio) {
+        if (!audio) return;
+        try {
+          audio.currentTime = 0;
+        } catch (error) {
+          // 尚未加载完成时 currentTime 可能不可写，直接交给 play() 处理。
+        }
+        try {
+          const result = audio.play();
+          if (result && typeof result.catch === 'function') result.catch(() => {});
+        } catch (error) {
+          // 浏览器自动播放策略或音频不可用时静默跳过，不影响游戏。
+        }
+      }
+
+      function pauseGameAudio() {
+        pausedAudioElements = [els.laughSound, els.andiSound].filter(
+          (audio) => audio && !audio.paused && !audio.ended
+        );
+        pausedAudioElements.forEach((audio) => {
+          try {
+            audio.pause();
+          } catch (error) {}
+        });
+      }
+
+      function resumeGameAudio() {
+        const list = pausedAudioElements;
+        pausedAudioElements = [];
+        list.forEach((audio) => {
+          if (!audio || !audio.paused || audio.ended) return;
+          try {
+            const result = audio.play();
+            if (result && typeof result.catch === 'function') result.catch(() => {});
+          } catch (error) {}
+        });
+      }
+
+      function stopGameAudio() {
+        pausedAudioElements = [];
+        [els.laughSound, els.andiSound].forEach((audio) => {
+          if (!audio) return;
+          try {
+            audio.pause();
+            audio.currentTime = 0;
+          } catch (error) {}
+        });
+      }
+
+      function hideAndiSubtitle() {
+        if (!els.andiSubtitle) return;
+        els.andiSubtitle.classList.remove('is-show');
+        els.andiSubtitle.hidden = true;
+      }
+
+      function triggerAndiCelebration() {
+        if (els.andiSubtitle) {
+          els.andiSubtitle.hidden = false;
+          els.andiSubtitle.classList.remove('is-show');
+          void els.andiSubtitle.offsetWidth;
+          els.andiSubtitle.classList.add('is-show');
+        }
+        playGameAudio(els.andiSound);
+      }
+
+      function handleFrogClick(event) {
+        if (gamePaused) return;
+        const normalGain = getClickYield();
+        const isCritical = getSkillOwned('destiny') >= 1 && Math.random() < 0.1;
+        const gain = normalGain * (isCritical ? 10 : 1);
+        state.laughs += gain;
+        // 只有手动点击播放奶蛙大笑；豆奶的自动点击不播放音效。
+        playGameAudio(els.laughSound);
+
+        // 暴击特效持续 1 秒；在这 1 秒内继续点击不会切回普通点击特效。
+        // 普通点击（且当前不在暴击特效中）才显示 0056。
+        if (isCritical) {
+          showTemporaryPortrait(DESTINY_IMG, true);
+        } else if (!timing.criticalEffectActive) {
+          showTemporaryPortrait(DOT_IMG, false);
+        }
+        spawnFloatingGain(gain, event);
+        if (!timing.bounceAnimation) {
+          // 键盘（Enter / Space）或程序触发的 click 没有指针按压过程，也要有回弹反馈。
+          playBounceAnimation(1.1);
+        }
+        refreshGameUI();
+      }
+
+      /* =========================================================
+         11. 购买逻辑
+         ========================================================= */
+      function bumpElement(element) {
+        if (!element || typeof element.animate !== 'function') return;
+        element.animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.012)' },
+            { transform: 'scale(1)' }
+          ],
+          { duration: 220, easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)' }
+        );
+      }
+
+      function buyUpgrade(id) {
+        if (gamePaused) return;
+        const upgrade = UPGRADE_BY_ID[id];
+        if (!upgrade) return;
+
+        settleAuto();
+        if (!isUnlocked(upgrade)) return;
+
+        const ownedBefore = getOwned(id);
+        if (ownedBefore >= upgrade.max) return;
+
+        const plan = getUpgradePurchasePlan(upgrade, ownedBefore, state.laughs);
+        if (!plan.affordable || plan.quantity <= 0 || !Number.isFinite(plan.cost)) return;
+
+        const listsBefore = captureVisibleListState();
+
+        state.laughs = Math.max(0, state.laughs - plan.cost);
+        state.owned[id] = ownedBefore + plan.quantity;
+
+        if (id === 'egg' && ownedBefore < 1) {
+          triggerAndiCelebration();
+        }
+
+        if (LINEUP_IDS.includes(id)) {
+          renderLineup();
+        }
+
+        // 首次购买可能解锁下一个角色，也可能因为点击收益/自动收益变化而解锁新技能。
+        rebuildListsIfChanged(listsBefore);
+        refreshGameUI();
+        const refs = cardRefs.get(id);
+        bumpElement(refs ? refs.root : null);
+        saveGame();
+      }
+
+      function buySkill(id) {
+        if (gamePaused) return;
+        const skill = SKILL_BY_ID[id];
+        if (!skill) return;
+
+        settleAuto();
+        if (getSkillOwned(id) >= skill.max || !isSkillUnlocked(skill)) return;
+        if (!canAfford(skill.baseCost)) return;
+
+        const listsBefore = captureVisibleListState();
+
+        state.laughs = Math.max(0, state.laughs - skill.baseCost);
+        state.skills[id] = getSkillOwned(id) + 1;
+
+        if (id === 'soyLove') {
+          // 豆奶之恋：在奶家人中解锁豆奶，并赠送 1 个豆奶。
+          state.owned.soy = getOwned('soy') + 1;
+          syncSoyCompanion();
+        }
+
+        // 奶家架势和以下犯上都会替换奶蛙永久立绘；以最后购买的替换技能为准。
+        if (id === 'frogStance' || id === 'overthrow') {
+          state.portraitSkill = id;
+          positionSoyCompanion();
+          if (timing.portraitResetTimer === 0) {
+            // 没有临时点击立绘时立即换新立绘；若正在显示临时图，计时结束后会自动恢复新永久立绘。
+            restoreMainPortrait();
+          }
+        }
+
+        rebuildListsIfChanged(listsBefore);
+        refreshGameUI();
+        const refs = skillRefs.get(id);
+        bumpElement(refs ? refs.root : null);
+        saveGame();
+      }
+
+      /* =========================================================
+         12. 侧栏标签切换
+         ========================================================= */
+      function activateTab(tabName) {
+        if (tabName !== 'family' && tabName !== 'village') return;
+        activeTab = tabName;
+
+        tabButtons.forEach((button) => {
+          const selected = button.dataset.tab === tabName;
+          button.classList.toggle('is-active', selected);
+          button.setAttribute('aria-selected', String(selected));
+          button.tabIndex = selected ? 0 : -1;
+        });
+
+        tabPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.panel !== tabName;
+        });
+        els.buyModeBar.hidden = tabName !== 'family';
+
+        els.sidebarBody.scrollTop = 0;
+      }
+
+      function handleTabKeydown(event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const currentIndex = tabButtons.findIndex((button) => button.dataset.tab === activeTab);
+        if (currentIndex < 0) return;
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        const nextIndex = (currentIndex + direction + tabButtons.length) % tabButtons.length;
+        activateTab(tabButtons[nextIndex].dataset.tab);
+        tabButtons[nextIndex].focus();
+        event.preventDefault();
+      }
+
+      function setPurchaseMode(mode) {
+        if (mode !== 'x1' && mode !== 'x10' && mode !== 'max') return;
+        purchaseMode = mode;
+        if (els.buyModeBar) {
+          els.buyModeBar.querySelectorAll('[data-buy-mode]').forEach((button) => {
+            const active = button.dataset.buyMode === purchaseMode;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+          });
+        }
+        refreshGameUI();
+      }
+
+      function updatePauseButton() {
+        setText(els.pauseButtonText, gamePaused ? '继续' : '暂停');
+        els.pauseButton.setAttribute('aria-pressed', String(gamePaused));
+        els.pauseButton.setAttribute('aria-label', gamePaused ? '继续游戏' : '暂停游戏');
+        if (els.pauseIcon) els.pauseIcon.hidden = gamePaused;
+        if (els.playIcon) els.playIcon.hidden = !gamePaused;
+      }
+
+      function pauseGameAnimations() {
+        if (typeof document.getAnimations !== 'function') return;
+        pausedAnimations = document.getAnimations().filter((animation) => {
+          if (animation.playState !== 'running' && animation.playState !== 'pending') return false;
+          const target = animation.effect && animation.effect.target;
+          if (!(target instanceof Element)) return false;
+          return els.frogButton.contains(target)
+            || els.familyLineup.contains(target)
+            || els.floatLayer.contains(target)
+            || els.soySide.contains(target)
+            || (els.andiSubtitle && els.andiSubtitle.contains(target));
+        });
+        pausedAnimations.forEach((animation) => animation.pause());
+      }
+
+      function resumeGameAnimations() {
+        const list = pausedAnimations;
+        pausedAnimations = [];
+        list.forEach((animation) => {
+          const target = animation.effect && animation.effect.target;
+          if (animation.playState === 'paused' && target && target.isConnected) {
+            try {
+              animation.play();
+            } catch (error) {
+              // 动画目标已被重置时忽略。
+            }
+          }
+        });
+      }
+
+      function setGamePaused(paused) {
+        const nextPaused = Boolean(paused);
+        if (nextPaused === gamePaused) return;
+
+        if (nextPaused) {
+          // 先把暂停前的时间结算完，再把自动收益、点击、购买和游戏动画全部冻结。
+          settleAuto(performance.now());
+          gamePaused = true;
+          timing.lastFrameAt = performance.now();
+          els.app.classList.add('game-paused');
+          timing.activePointerId = null;
+          els.frogButton.classList.remove('is-pressed');
+          pausePortraitTimer();
+          pauseGameAnimations();
+          pauseGameAudio();
+          updatePauseButton();
+          // 暂停期间仍然更新存档时间，防止刷新或关闭页面后把暂停时长算成离线收益。
+          saveGame();
+        } else {
+          gamePaused = false;
+          timing.lastFrameAt = performance.now();
+          els.app.classList.remove('game-paused');
+          resumeGameAnimations();
+          resumeGameAudio();
+          resumePortraitTimer();
+          updatePauseButton();
+          refreshGameUI();
+        }
+      }
+
+      /* =========================================================
+         13. 离线提示、事件绑定与启动
+         ========================================================= */
+      function setSidebarCollapsed(collapsed) {
+        sidebarCollapsed = Boolean(collapsed);
+        els.app.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+
+        // 收起时同步禁用侧栏内的键盘焦点，并用按钮状态告知辅助技术如何重新展开。
+        els.sidebarToggle.setAttribute('aria-expanded', String(!sidebarCollapsed));
+        els.sidebarToggle.setAttribute(
+          'aria-label',
+          sidebarCollapsed ? '展开升级侧边栏' : '收起升级侧边栏'
+        );
+        els.sidebarToggleArrow.textContent = sidebarCollapsed ? '›' : '‹';
+        els.sidebarToggleText.textContent = sidebarCollapsed ? '升级' : '收起';
+
+        if (sidebarCollapsed) {
+          els.sidebar.setAttribute('inert', '');
+          els.sidebar.setAttribute('aria-hidden', 'true');
+        } else {
+          els.sidebar.removeAttribute('inert');
+          els.sidebar.removeAttribute('aria-hidden');
+        }
+      }
+
+      function setSettingsConfirming(confirming) {
+        settingsConfirming = Boolean(confirming);
+        els.settingsResetPrompt.hidden = settingsConfirming;
+        els.settingsInitialActions.hidden = settingsConfirming;
+        els.settingsResetConfirm.hidden = !settingsConfirming;
+
+        if (currentModal !== 'settings') return;
+        if (settingsConfirming) {
+          els.settingsConfirmResetBtn.focus();
+        } else {
+          els.settingsResetBtn.focus();
+        }
+      }
+
+      function openModal(name) {
+        if (name !== 'settings' && name !== 'announcement') return;
+        currentModal = name;
+        modalReturnFocus = document.activeElement;
+        els.app.setAttribute('inert', '');
+        els.app.setAttribute('aria-hidden', 'true');
+        els.modalLayer.hidden = false;
+        els.settingsModal.hidden = name !== 'settings';
+        els.announcementModal.hidden = name !== 'announcement';
+        setSettingsConfirming(false);
+
+        if (name === 'announcement') {
+          const closeButton = els.announcementModal.querySelector('.modal-close');
+          if (closeButton) closeButton.focus();
+        }
+      }
+
+      function closeModal() {
+        if (!currentModal) return;
+        els.modalLayer.hidden = true;
+        els.settingsModal.hidden = true;
+        els.announcementModal.hidden = true;
+        els.settingsResetConfirm.hidden = true;
+        els.app.removeAttribute('inert');
+        els.app.removeAttribute('aria-hidden');
+        currentModal = null;
+        settingsConfirming = false;
+
+        if (modalReturnFocus && modalReturnFocus.isConnected) {
+          modalReturnFocus.focus();
+        }
+        modalReturnFocus = null;
+      }
+
+      function resetGame() {
+        if (gamePaused) setGamePaused(false);
+        stopGameAudio();
+        hideAndiSubtitle();
+        cancelBounceAnimation();
+        window.clearTimeout(timing.portraitResetTimer);
+        timing.portraitResetTimer = 0;
+        timing.portraitResetRemaining = 0;
+        timing.portraitResetDue = 0;
+        timing.criticalEffectActive = false;
+        timing.memberBounceAnimations.forEach((animation) => animation.cancel());
+        timing.memberBounceAnimations.clear();
+        timing.activePointerId = null;
+        timing.autoCarryMs = 0;
+        timing.lastFrameAt = performance.now();
+
+        state = createDefaultState();
+        els.familyLineup.innerHTML = '';
+        lineupRefs.clear();
+        els.floatLayer.innerHTML = '';
+        els.frogButton.classList.remove('is-pressed');
+        els.offlineNotice.hidden = true;
+
+        syncSoyCompanion();
+        restoreMainPortrait();
+        buildUpgradeCards();
+        buildSkillCards();
+        refreshGameUI();
+        activateTab('family');
+        setSidebarCollapsed(false);
+        setPurchaseMode('x1');
+        saveGame();
+      }
+
+      function showOfflineNotice(gain) {
+        els.offlineText.textContent = `奶家人帮你攒了 ${formatNumber(gain)} 笑声`;
+        els.offlineNotice.hidden = false;
+      }
+
+      function cacheElements() {
+        [
+          'app',
+          'laughCount',
+          'autoRate',
+          'clickYield',
+          'frogButton',
+          'mainPortraitImage',
+          'familyLineup',
+          'upgradeList',
+          'skillList',
+          'soySide',
+          'sidebarTabs',
+          'sidebarBody',
+          'sidebar',
+          'sidebarToggle',
+          'sidebarToggleArrow',
+          'sidebarToggleText',
+          'floatLayer',
+          'offlineNotice',
+          'offlineText',
+          'offlineDismiss',
+          'settingsButton',
+          'announcementButton',
+          'pauseButton',
+          'pauseButtonText',
+          'pauseIcon',
+          'playIcon',
+          'buyModeBar',
+          'andiSubtitle',
+          'laughSound',
+          'andiSound',
+          'modalLayer',
+          'settingsModal',
+          'announcementModal',
+          'settingsResetPrompt',
+          'settingsInitialActions',
+          'settingsResetConfirm',
+          'settingsResetBtn',
+          'settingsCancelResetBtn',
+          'settingsConfirmResetBtn'
+        ].forEach((id) => {
+          els[id] = document.getElementById(id);
+        });
+      }
+
+      function bindEvents() {
+        els.frogButton.addEventListener('click', handleFrogClick);
+        els.frogButton.addEventListener('pointerdown', handleFrogPointerDown);
+        els.frogButton.addEventListener('pointerup', (event) => releaseFrogPress(event, false));
+        els.frogButton.addEventListener('pointercancel', (event) => releaseFrogPress(event, true));
+        els.frogButton.addEventListener('lostpointercapture', (event) => {
+          if (timing.activePointerId !== event.pointerId) return;
+          timing.activePointerId = null;
+          els.frogButton.classList.remove('is-pressed');
+          playBounceAnimation(1.02);
+        });
+
+        els.upgradeList.addEventListener('click', (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const button = target.closest('button[data-buy-upgrade]');
+          if (!button || button.disabled) return;
+          buyUpgrade(button.dataset.buyUpgrade);
+        });
+
+        els.skillList.addEventListener('click', (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const button = target.closest('button[data-buy-skill]');
+          if (!button || button.disabled) return;
+          buySkill(button.dataset.buySkill);
+        });
+
+        tabButtons.forEach((button) => {
+          button.addEventListener('click', () => {
+            if (button.dataset.tab !== activeTab) {
+              activateTab(button.dataset.tab);
+            }
+          });
+        });
+        els.sidebarTabs.addEventListener('keydown', handleTabKeydown);
+        els.sidebarToggle.addEventListener('click', () => {
+          setSidebarCollapsed(!sidebarCollapsed);
+        });
+
+        els.offlineDismiss.addEventListener('click', () => {
+          els.offlineNotice.hidden = true;
+        });
+
+        els.settingsButton.addEventListener('click', () => openModal('settings'));
+        els.announcementButton.addEventListener('click', () => openModal('announcement'));
+        els.pauseButton.addEventListener('click', () => setGamePaused(!gamePaused));
+        els.andiSubtitle.addEventListener('animationend', (event) => {
+          if (event.animationName === 'andiSubtitle') hideAndiSubtitle();
+        });
+        els.buyModeBar.addEventListener('click', (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const button = target.closest('[data-buy-mode]');
+          if (!button) return;
+          setPurchaseMode(button.dataset.buyMode);
+        });
+        els.modalLayer.addEventListener('click', (event) => {
+          if (event.target === els.modalLayer) closeModal();
+        });
+        document.querySelectorAll('[data-modal-close]').forEach((button) => {
+          button.addEventListener('click', closeModal);
+        });
+        els.settingsResetBtn.addEventListener('click', () => setSettingsConfirming(true));
+        els.settingsCancelResetBtn.addEventListener('click', () => setSettingsConfirming(false));
+        els.settingsConfirmResetBtn.addEventListener('click', () => {
+          resetGame();
+          closeModal();
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && currentModal) closeModal();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            saveGame();
+          }
+        });
+
+        window.addEventListener('pagehide', saveGame);
+        window.addEventListener('beforeunload', saveGame);
+        window.addEventListener('resize', positionSoyCompanion);
+      }
+
+      /* =========================================================
+         14. 自动产出循环
+         ========================================================= */
+      function startAutoLoop() {
+        if (typeof window.requestAnimationFrame === 'function') {
+          const frame = () => {
+            settleAuto(performance.now());
+            refreshGameUI();
+            window.requestAnimationFrame(frame);
+          };
+          window.requestAnimationFrame(frame);
+        } else {
+          // 极少数没有 rAF 的环境：定时按时间差补算，结算逻辑不变。
+          window.setInterval(() => {
+            settleAuto(performance.now());
+            refreshGameUI();
+          }, 100);
+        }
+      }
+
+      function init() {
+        cacheElements();
+        tabButtons = Array.from(document.querySelectorAll('.tab-button'));
+        tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+
+        const offlineGain = loadOrCreateState();
+        timing.lastFrameAt = performance.now();
+
+        restoreMainPortrait();
+        buildUpgradeCards();
+        buildSkillCards();
+        bindPortraitFallbacks(els.frogButton);
+        bindPortraitFallbacks(els.soySide);
+        syncSoyCompanion();
+        renderLineup();
+        refreshGameUI();
+        activateTab('family');
+        setPurchaseMode('x1');
+        setSidebarCollapsed(false);
+        bindEvents();
+        updatePauseButton();
+        prepareGameAudio();
+
+        if (offlineGain > 0) {
+          showOfflineNotice(offlineGain);
+        }
+
+        // 预先加载点击后要临时显示的图片，减少第一次切换主图时的空白时间。
+        imagePreloaders = [DOT_IMG, FROG_STANCE_IMG, DESTINY_IMG, THROW_UP_IMG].map((source) => {
+          const image = new Image();
+          image.src = source;
+          return image;
+        });
+
+        // 读档结算后立刻存档，避免刷新页面时重复领取同一段离线收益。
+        saveGame();
+        refreshGameUI();
+        startAutoLoop();
+        window.setInterval(saveGame, SAVE_INTERVAL_MS);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
